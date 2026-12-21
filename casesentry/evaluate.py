@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import sys
 from typing import Any
 
 from .engine import review_case
@@ -92,6 +93,13 @@ def evaluate(cases: list[dict[str, Any]]) -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = evaluate(generate_cases())
-    print(json.dumps(report, indent=2))
+    if "--summary" in sys.argv:
+        print(
+            f"cases={report['cases']} expected={report['expected']} predicted={report['predicted']} "
+            f"tp={report['tp']} fp={report['fp']} fn={report['fn']} "
+            f"precision={report['precision']} recall={report['recall']} f1={report['f1']}"
+        )
+    else:
+        print(json.dumps(report, indent=2))
     if report["fp"] or report["fn"]:
         raise SystemExit(1)

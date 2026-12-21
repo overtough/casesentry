@@ -13,7 +13,21 @@ Mission: win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case da
 1. **Read first:** at the start of every turn, read `.agents/memory.md` before planning or editing. Re-read this file when scope or workflow is unclear.
 2. **Update last:** at the end of every turn, update `.agents/memory.md`: current state, durable decisions, verified checks, blockers, next steps. Keep it concise (<100 lines); replace stale status instead of appending a diary.
 3. **Verify before claiming:** run the relevant checks after code changes; record exact commands and outcomes.
-4. **Commit each turn:** when files changed, stage only this turn's files and make one natural-language commit (no robotic prefixes). Never commit secrets, `.env`, real patient data or temporary artifacts.
+4. **Commit every new build:** every new build increment MUST be a commit before the turn ends — no verified build is left uncommitted. Stage only this turn's files and use a natural-language commit message (no robotic prefixes). Never commit secrets, `.env`, real patient data or temporary artifacts.
+
+## DevOps Build Cycle
+
+Every build follows the same path, no shortcuts:
+
+1. **Plan:** update `.agents/memory.md` with the build increment and acceptance check.
+2. **Change:** make the smallest working change plus its test/fixture in a short-lived branch `build/<slug>` for non-trivial work; small fixes may go straight to `main`.
+3. **Verify:** run `make check` (unit tests + synthetic evaluation). The local pre-commit hook enforces the same gate; enable it once with `make setup`.
+4. **Record:** bump `version` in `pyproject.toml` and `casesentry/__init__.py` for release-worthy builds; update `CHANGELOG.md` and `README.md` when commands or capabilities change.
+5. **Commit:** each new build MUST be one commit with its code, tests and docs together. `main` stays green.
+6. **Tag:** tag each verified build milestone `vMAJOR.MINOR.PATCH` (SemVer). The rollout tag is the rollback point.
+7. **CI:** `.github/workflows/ci.yml` reruns tests + synthetic evaluation on every push/PR; never merge with a red check.
+
+Rollback with `git revert <commit>` or the previous release tag; never rewrite shared history. If a build fails its check, fix it or revert before making the next build commit.
 
 ## Product & Scope
 

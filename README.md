@@ -17,11 +17,23 @@
 ## Run
 
 ```sh
-python3 -m unittest discover -s tests -v
-python3 -m casesentry.evaluate
+make setup   # once: enables the local pre-commit verification hook
+make check   # unit tests + synthetic evaluation
+make test    # unit tests only
+make eval    # synthetic evaluation summary only
 ```
 
 No third-party dependencies yet (Python 3.10+ standard library only).
+
+## DevOps workflow
+
+1. Read `.agents/memory.md`; write the build increment there first.
+2. Change code + tests; run `make check` (same gate as the pre-commit hook).
+3. Commit **every new build** as one commit (`main` always green). Tag verified milestones `vX.Y.Z`.
+4. Update `CHANGELOG.md` and bump the version for release-worthy builds.
+5. Push/PR: GitHub Actions [CI](.github/workflows/ci.yml) reruns tests + synthetic evaluation.
+
+Rollback: `git revert <commit>` or checkout the previous release tag.
 
 ## Planned slices
 
