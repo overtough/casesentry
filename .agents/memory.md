@@ -1,0 +1,36 @@
+# NEST 3.0 — CaseSentry Memory
+
+_Updated: 2026-12-21 21:26 IST · Turn 1_
+
+## Goal
+Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: pre-registration foundation.
+
+## Context
+- User strengths to reuse: Evidence Extraction (RAG + evidence reports), NeuraX (winner; evidence trails/confidence), DrDoS (leak-free evaluation), MemoryVerse (noisy retrieval), amalga1gam (ML ensembles), Ship Context (explainable verdicts).
+- PS 01 is primary; PS 04 is an optional hedge. Full brief, data and resources are locked until NEST team registration; current work uses the public PS line plus synthetic fixtures only.
+
+## Current State
+- NEST workspace initialized as a git repo. Rules synthesized from NeuraX, ama1gam, Tangerine, q2-drdos, MemoryVerse, ACM and Evidence Extraction `.agents` rules.
+- Deterministic layer in `casesentry/engine.py` — rule codes:
+  `MISSING_FIELD`, `INVALID_DATE`, `IMPLAUSIBLE_AGE`, `PRODUCT_DATE_ORDER`, `EVENT_DATE_ORDER`, `ONSET_AFTER_RECEIPT`, `SERIOUS_WITHOUT_CRITERIA`, `CRITERIA_WITHOUT_SERIOUS`, `FATAL_OUTCOME_NOT_SERIOUS`, `DEATH_CRITERION_MISSING`, `RESOLVED_WITHOUT_RESOLUTION_DATE`, `NARRATIVE_HOSPITALIZATION_UNRECORDED` (0.6), `NARRATIVE_DEATH_UNRECORDED` (0.6).
+- Every finding carries code, target, severity, category, message, confidence and non-empty evidence. Narrative cues are low-confidence verification prompts with exact quote offsets; negated mentions are skipped.
+- `casesentry/synthetic.py`: 26 seeded synthetic cases (8 clean + 18 variants) with expected findings. `casesentry/evaluate.py`: exact-match synthetic evaluation.
+- Verified:
+  - `python3 -m unittest discover -s tests -v` → 7 tests, OK.
+  - `python3 -m casesentry.evaluate` → 26 cases; expected 16, predicted 16; TP 16, FP 0, FN 0; precision/recall/F1 1.0. **This is only a synthetic rule-plumbing check, not real-world performance.**
+
+## Decisions
+- PS 01 primary; PS 04 optional hedge only if team bandwidth allows.
+- Python standard library only for the deterministic core; no third-party deps yet.
+- Every finding requires evidence; narrative heuristics stay conservative; never auto-correct or auto-submit — human reviewer decides.
+- Rules live in `.agents/rules/rules.md`; this memory is a concise living state doc, updated in place every turn; natural commit each turn.
+
+## Next Steps
+1. Ask user to register for NEST 3.0 and share/unlock PS 01 full brief + data schema; align rule taxonomy and fixtures to it.
+2. Draft the 5-slide PS 01 abstract (approach/methodology, model/training/eval, results/visualisations, challenges/next steps), using only verified synthetic numbers with clear labels.
+3. Add LLM semantic review layer with quote verification, structured-output validation and abstention; evaluate on held-out semantic contradiction cases.
+4. Build minimal reviewer UI: case queue, evidence-highlighted findings, accept/dismiss, QA report export.
+
+## Open Questions / Blockers
+- Full brief/data locked behind NEST registration (user/team action required).
+- NEST team + faculty mentor for Build stage not confirmed yet.
