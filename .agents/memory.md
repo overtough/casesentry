@@ -1,6 +1,6 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-21 · Turn 2_
+_Updated: 2026-12-21 · Turn 3_
 
 ## Goal
 Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: pre-registration foundation.
@@ -27,6 +27,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Every finding requires evidence; narrative heuristics stay conservative; never auto-correct or auto-submit — human reviewer decides.
 - Rules live in `.agents/rules/rules.md`; this memory is a concise living state doc, updated in place every turn; natural commit each turn.
 - **Every new build MUST be a commit** (code + tests + docs together); follow DevOps cycle: plan → change → `make check` → record CHANGELOG/version → commit → tag `vX.Y.Z` → CI. `main` stays green; rollback via `git revert` or previous tag.
+- Docs format: keep rules + memory as Markdown in `.agents/`; README is human onboarding only; YAML only for small machine-readable frontmatter/config, not prose.
 
 ## Next Steps
 1. Ask user to register for NEST 3.0 and share/unlock PS 01 full brief + data schema; align rule taxonomy and fixtures to it.

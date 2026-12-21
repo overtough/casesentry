@@ -51,6 +51,7 @@ Rollback with `git revert <commit>` or the previous release tag; never rewrite s
 - Human-readable, descriptive names. Validate external inputs at boundaries; malformed cases should produce findings, never crashes.
 - Keep rules deterministic, isolated and named by stable codes. A new rule needs at least one positive test, one clean/negative case, and an entry in the synthetic fixture set.
 - Update `README.md` when run commands or capabilities change. Keep docs short and honest.
+- Docs format: keep rules and memory as concise Markdown in `.agents/` (`rules/rules.md`, `memory.md`). `README.md` is human onboarding only; YAML is limited to small machine-readable frontmatter/config, never prose.
 - Scope lock: touch only files under this NEST repo; never modify other projects or their `.agents/` files.
 
 ## Scientific Rigor
