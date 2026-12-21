@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaseSentry — Safety Case Review</title>
+  <style>
+    :root {
+      --bg: #080f1c;
+      --panel: #101b2e;
+      --panel-2: #14233a;
+      --line: #233650;
+      --text: #e8effa;
+      --muted: #91a4bf;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --critical: #f87171;
+      --major: #fbbf24;
+      --minor: #94a3b8;
+      --ok: #34d399;
+      --radius: 14px;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(1100px 500px at 85% -10%, rgba(56, 189, 248, 0.12), transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button { font: inherit; cursor: pointer; }
+    .app { display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      background: rgba(8, 15, 28, 0.86);
+      border-right: 1px solid var(--line);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+      color: #06111f; font-weight: 800; letter-spacing: -0.04em;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25);
+    }
+    .brand strong { font-size: 16px; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px; }
+    .stat .num { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .stat .lbl { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; margin-top: 2px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 10px; font-size: 12px;
+    }
+    .filter:hover { color: var(--text); border-color: #3a5274; }
+    .filter.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
+    .case-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: calc(100vh - 260px); padding-right: 2px; }
+    .case-item {
+      width: 100%; text-align: left; color: inherit;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 12px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .case-item:hover { border-color: #3a5274; }
+    .case-item.active { border-color: var(--accent); background: var(--panel-2); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    .case-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .case-id { font-size: 12px; color: #cfe3fb; }
+    .case-meta { color: var(--muted); font-size: 12px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .case-counts { color: var(--muted); font-size: 11px; margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .pill {
+      display: inline-flex; align-items: center;
+      border-radius: 999px; padding: 2px 8px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .status-needs_review { color: var(--major); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+    .status-resolved { color: var(--ok); background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.3); }
+    .status-clean { color: var(--accent); background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.3); }
+    .sev-critical { color: var(--critical); background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.35); }
+    .sev-major { color: var(--major); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+    .sev-minor { color: var(--minor); background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.3); }
+    .sev-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--minor); }
+    .sev-dot.sev-critical { background: var(--critical); }
+    .sev-dot.sev-major { background: var(--major); }
+    .sev-dot.sev-minor { background: var(--minor); }
+    .sidebar-foot { color: #6f829c; font-size: 11px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .main { padding: 22px 26px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    h1 { font-size: 23px; letter-spacing: -0.02em; margin: 4px 0 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .summary-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); gap: 14px; align-items: start; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+    .card h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 11px; font-weight: 700; }
+    .narrative { white-space: pre-wrap; line-height: 1.7; font-size: 14.5px; background: #0b1526; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-wrap: anywhere; }
+    mark { background: rgba(251, 191, 36, 0.26); color: #fff; border-bottom: 2px solid var(--major); padding: 1px 2px; border-radius: 3px; }
+    .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 5px 10px; margin: 0 0 12px; font-size: 13px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .findings { display: flex; flex-direction: column; gap: 10px; }
+    .finding { background: #0c1728; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+    .finding.accepted { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.04); }
+    .finding.dismissed { opacity: 0.55; }
+    .finding-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .finding-code { color: #cfe3fb; font-size: 12px; }
+    .finding-msg { margin-top: 9px; font-size: 14px; line-height: 1.5; }
+    .finding-meta { color: var(--muted); font-size: 11.5px; margin-top: 6px; overflow-wrap: anywhere; }
+    .finding-actions { display: flex; gap: 7px; }
+    .btn {
+      border: 1px solid var(--line); border-radius: 9px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600;
+      background: var(--panel-2); color: var(--text);
+      transition: border-color 120ms ease, background 120ms ease, opacity 120ms ease;
+    }
+    .btn:hover { border-color: #4c6890; }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn.primary { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .btn.primary:hover { background: rgba(56, 189, 248, 0.24); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .btn.ghost:hover { color: var(--text); }
+    .evidence-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .evidence-item { background: #091221; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 11.5px; overflow-wrap: anywhere; color: #b9cbe3; }
+    .empty { background: var(--panel); border: 1px dashed #314966; border-radius: 12px; padding: 22px; color: var(--muted); text-align: center; }
+    .empty.small { padding: 14px; font-size: 12px; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .case-list { max-height: 230px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .main { padding: 18px 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CS</div>
+        <div>
+          <strong>CaseSentry</strong>
+          <div class="subtitle">Safety-case QA copilot</div>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="needs_review">Needs review</button>
+        <button class="filter" data-filter="resolved">Resolved</button>
+        <button class="filter" data-filter="clean">Clean</button>
+      </div>
+      <div class="case-list" id="caseList"></div>
+      <div class="sidebar-foot">Synthetic fixtures only.<br>Decision support · human review required.</div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+  <script>
+    const state = { cases: [], totals: {}, filter: 'all', selected: null, detail: null };
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+    const formatValue = (value) => {
+      if (value === null || value === undefined) return '—';
+      if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    };
+    const statusLabel = (status) => ({
+      needs_review: 'Needs review', resolved: 'Resolved', clean: 'Clean'
+    }[status] || status);
+
+    async function api(path, options) {
+      const response = await fetch(path, options);
+      if (!response.ok) {
+        let message = response.statusText;
+        try {
+          const payload = await response.json();
+          message = payload.error || message;
+        } catch (error) { /* response was not JSON */ }
+        throw new Error(message);
+      }
+      return response.json();
+    }
+
+    function renderStats() {
+      const totals = state.totals;
+      $('stats').innerHTML = [
+        ['cases', totals.cases ?? 0],
+        ['open flags', totals.open ?? 0],
+        ['clean', totals.clean_cases ?? 0]
+      ].map(([label, value]) =>
+        `<div class="stat"><div class="num">${escapeHtml(value)}</div><div class="lbl">${escapeHtml(label)}</div></div>`
+      ).join('');
+    }
+
+    function renderFilters() {
+      document.querySelectorAll('.filter').forEach((button) => {
+        button.classList.toggle('active', button.dataset.filter === state.filter);
+      });
+    }
+
+    function renderCaseList() {
+      let cases = state.cases.slice();
+      if (state.filter !== 'all') cases = cases.filter((item) => item.status === state.filter);
+      if (!cases.length) {
+        $('caseList').innerHTML = '<div class="empty small">No cases in this view.</div>';
+        return;
+      }
+      $('caseList').innerHTML = cases.map((item) => {
+        const terms = (item.event_terms || []).slice(0, 2).join(', ') || 'no events';
+        const severity = escapeHtml(item.highest_severity || 'minor');
+        const count = item.finding_count
+          ? `<span class="sev-dot sev-${severity}"></span>${escapeHtml(item.open_count)}/${escapeHtml(item.finding_count)} open`
+          : 'No deterministic issues';
+        return `<button class="case-item ${item.case_id === state.selected ? 'active' : ''}" data-case-id="${escapeHtml(item.case_id)}">
+          <div class="case-top">
+            <span class="mono case-id">${escapeHtml(item.case_id)}</span>
+            <span class="pill status-${escapeHtml(item.status)}">${escapeHtml(statusLabel(item.status))}</span>
+          </div>
+          <div class="case-meta">${escapeHtml(item.sex || '—')} · ${escapeHtml(item.age ?? '—')} yrs · ${escapeHtml(terms)}</div>
+          <div class="case-counts">${count}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function highlightNarrative(text, findings) {
+      const ranges = [];
+      for (const finding of findings) {
+        for (const evidence of (finding.evidence || [])) {
+          if (evidence.path === 'narrative' && Number.isInteger(evidence.start) &&
+              Number.isInteger(evidence.end) && evidence.end > evidence.start &&
+              evidence.end <= text.length) {
+            ranges.push([evidence.start, evidence.end]);
+          }
+        }
+      }
+      if (!ranges.length) return escapeHtml(text);
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      for (const range of ranges) {
+        const last = merged[merged.length - 1];
+        if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+        else merged.push([...range]);
+      }
+      let output = '';
+      let cursor = 0;
+      for (const [start, end] of merged) {
+        output += escapeHtml(text.slice(cursor, start));
+        output += `<mark>${escapeHtml(text.slice(start, end))}</mark>`;
+        cursor = end;
+      }
+      return output + escapeHtml(text.slice(cursor));
+    }
+
+    function renderFinding(finding) {
+      const decision = finding.decision || 'open';
+      const evidenceHtml = (finding.evidence || []).map((evidence) => {
+        if (evidence.quote !== null && evidence.quote !== undefined) {
+          return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> [${escapeHtml(evidence.start)}–${escapeHtml(evidence.end)}]: “${escapeHtml(evidence.quote)}”</div>`;
+        }
+        return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> = <span class="mono">${escapeHtml(formatValue(evidence.value))}</span></div>`;
+      }).join('');
+      const actions = decision === 'open'
+        ? '<button class="btn primary" data-action="accepted">Accept</button><button class="btn ghost" data-action="dismissed">Dismiss</button>'
+        : '<button class="btn ghost" data-action="open">Reopen</button>';
+      return `<article class="finding ${escapeHtml(decision)}" data-code="${escapeHtml(finding.code)}" data-target="${escapeHtml(finding.target)}">
+        <div class="finding-head">
+          <div><span class="pill sev-${escapeHtml(finding.severity)}">${escapeHtml(finding.severity)}</span> <span class="mono finding-code">${escapeHtml(finding.code)}</span></div>
+          <div class="finding-actions">${actions}</div>
+        </div>
+        <div class="finding-msg">${escapeHtml(finding.message)}</div>
+        <div class="finding-meta">target <span class="mono">${escapeHtml(finding.target)}</span> · confidence ${escapeHtml(finding.confidence)} · ${escapeHtml(finding.category)} · <span class="decision-label">${escapeHtml(decision)}</span></div>
+        <div class="evidence-list">${evidenceHtml}</div>
+      </article>`;
+    }
+
+    function renderCase(detail) {
+      const caseData = detail.case;
+      const summary = detail.summary;
+      const patient = caseData.patient || {};
+      const products = Array.isArray(caseData.products) ? caseData.products : [];
+      const events = Array.isArray(caseData.events) ? caseData.events : [];
+      const findings = detail.findings || [];
+      const openCount = findings.filter((finding) => (finding.decision || 'open') === 'open').length;
+
+      const productsHtml = products.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Product</th><th>Dose</th><th>Route</th><th>Indication</th><th>Start</th><th>End</th><th>Suspect</th></tr></thead><tbody>${products.map((product) => `<tr><td>${escapeHtml(product.name || '—')}</td><td>${escapeHtml(product.dose_mg ?? '—')} mg</td><td>${escapeHtml(product.route || '—')}</td><td>${escapeHtml(product.indication || '—')}</td><td>${escapeHtml(product.start_date || '—')}</td><td>${escapeHtml(product.end_date || '—')}</td><td>${product.suspect === true ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty small">No products recorded.</div>';
+
+      const eventsHtml = events.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Onset</th><th>Resolution</th><th>Serious</th><th>Criteria</th><th>Outcome</th><th>Causality</th></tr></thead><tbody>${events.map((event) => `<tr><td>${escapeHtml(event.term || '—')}</td><td>${escapeHtml(event.onset_date || '—')}</td><td>${escapeHtml(event.resolution_date || '—')}</td><td>${event.serious === true ? 'Yes' : event.serious === false ? 'No' : '—'}</td><td>${escapeHtml((event.seriousness_criteria || []).join(', ') || '—')}</td><td>${escapeHtml(event.outcome || '—')}</td><td>${escapeHtml(event.causality || '—')}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty small">No events recorded.</div>';
+
+      const findingsHtml = findings.length
+        ? findings.map(renderFinding).join('')
+        : '<div class="empty">No deterministic issues found for this case. This is not a clean bill of health — semantic review is still pending.</div>';
+
+      $('main').innerHTML = `
+        <div class="topbar">
+          <div>
+            <div class="eyebrow">Case review · synthetic fixture</div>
+            <h1>${escapeHtml(caseData.case_id)} <span class="pill status-${escapeHtml(summary.status)}">${escapeHtml(statusLabel(summary.status))}</span></h1>
+            <div class="muted">Received ${escapeHtml(caseData.received_date || '—')} · ${escapeHtml(patient.sex || '—')} · ${escapeHtml(patient.age ?? '—')} yrs${patient.weight_kg ? ` · ${escapeHtml(patient.weight_kg)} kg` : ''}</div>
+          </div>
+          <button class="btn" id="exportBtn">Export review report</button>
+        </div>
+        <div class="summary-grid">
+          <section class="card">
+            <h2>Narrative</h2>
+            <div class="narrative" id="narrative"></div>
+          </section>
+          <section class="card">
+            <h2>Patient &amp; products</h2>
+            <dl class="kv">
+              <dt>Patient</dt><dd>${escapeHtml(patient.sex || '—')} · ${escapeHtml(patient.age ?? '—')} yrs</dd>
+              <dt>Weight</dt><dd>${escapeHtml(patient.weight_kg ?? '—')} kg</dd>
+              <dt>Case ID</dt><dd class="mono">${escapeHtml(caseData.case_id)}</dd>
+              <dt>Report type</dt><dd>${escapeHtml(caseData.report_type || '—')}</dd>
+            </dl>
+            ${productsHtml}
+          </section>
+        </div>
+        <section class="card">
+          <h2>Reported events</h2>
+          ${eventsHtml}
+        </section>
+        <section class="card">
+          <h2>Findings · ${escapeHtml(openCount)} open / ${escapeHtml(findings.length)} total</h2>
+          <div class="findings" id="findings">${findingsHtml}</div>
+        </section>`;
+      $('narrative').innerHTML = highlightNarrative(caseData.narrative || '', findings);
+      $('exportBtn').addEventListener('click', exportReport);
+    }
+
+    async function selectCase(caseId) {
+      state.selected = caseId;
+      renderCaseList();
+      try {
+        state.detail = await api(`/api/cases/${encodeURIComponent(caseId)}`);
+        renderCase(state.detail);
+      } catch (error) {
+        $('main').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function exportReport() {
+      try {
+        const report = await api('/api/report');
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'casesentry-review-report.json';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        alert(`Could not export report: ${error.message}`);
+      }
+    }
+
+    function bindEvents() {
+      $('filters').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-filter]');
+        if (!button) return;
+        state.filter = button.dataset.filter;
+        renderFilters();
+        renderCaseList();
+      });
+      $('caseList').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-case-id]');
+        if (!button) return;
+        selectCase(button.dataset.caseId);
+      });
+      $('main').addEventListener('click', async (event) => {
+        const actionButton = event.target.closest('[data-action]');
+        if (!actionButton || !state.selected) return;
+        const card = actionButton.closest('.finding');
+        if (!card) return;
+        actionButton.disabled = true;
+        try {
+          const detail = await api(`/api/cases/${encodeURIComponent(state.selected)}/actions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code: card.dataset.code,
+              target: card.dataset.target,
+              action: actionButton.dataset.action
+            })
+          });
+          const payload = await api('/api/cases');
+          state.cases = payload.cases;
+          state.totals = payload.totals;
+          renderStats();
+          renderFilters();
+          renderCaseList();
+          state.detail = detail;
+          renderCase(detail);
+        } catch (error) {
+          alert(`Could not update finding: ${error.message}`);
+        } finally {
+          actionButton.disabled = false;
+        }
+      });
+    }
+
+    async function init() {
+      bindEvents();
+      try {
+        const payload = await api('/api/cases');
+        state.cases = payload.cases;
+        state.totals = payload.totals;
+        renderStats();
+        renderFilters();
+        renderCaseList();
+        const first = state.cases.find((item) => item.open_count > 0) || state.cases[0];
+        if (first) await selectCase(first.case_id);
+        else $('main').innerHTML = '<div class="empty">No cases available.</div>';
+      } catch (error) {
+        $('main').innerHTML = `<div class="empty">Failed to load cases: ${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

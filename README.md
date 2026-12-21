@@ -2,7 +2,7 @@
 
 **Pre-finalisation QA copilot for pharmacovigilance safety cases.** CaseSentry catches hidden quality issues that standard safety-case checks miss, attaches evidence to every flag, and leaves correction decisions to a human reviewer.
 
-> Status: foundation slice. Built from public PS 01 summary; full brief/data unlock after team registration with NEST 3.0.
+> Status: local reviewer demo on synthetic fixtures. Full brief/data unlock after team registration with NEST 3.0.
 
 ## What exists now
 
@@ -13,6 +13,7 @@
 - Every finding has a stable code, target, severity, category, confidence and evidence.
 - `casesentry/synthetic.py` — seeded synthetic fixture generator (8 clean cases + defect-injection variants with expected findings).
 - `casesentry/evaluate.py` — exact-match evaluation of predicted findings against expected synthetic findings.
+- `casesentry/web.py` + `casesentry/static/index.html` — local reviewer UI and JSON API: case queue/filters, narrative evidence highlighting, findings with accept/dismiss/reopen, audit log and review-report export. **Synthetic fixtures only; deterministic layer only.**
 
 ## Run
 
@@ -21,9 +22,10 @@ make setup   # once: enables the local pre-commit verification hook
 make check   # unit tests + synthetic evaluation
 make test    # unit tests only
 make eval    # synthetic evaluation summary only
+make demo    # local reviewer UI at http://127.0.0.1:8000
 ```
 
-No third-party dependencies yet (Python 3.10+ standard library only).
+No third-party dependencies yet (Python 3.10+ standard library only). Override the demo port with `python3 -m casesentry.web --port 8765`.
 
 ## DevOps workflow
 
@@ -38,8 +40,7 @@ Rollback: `git revert <commit>` or checkout the previous release tag.
 ## Planned slices
 
 1. LLM semantic review layer: narrative-vs-structured contradictions with quote validation, schema validation and abstention.
-2. Reviewer UI: case queue, evidence-highlighted findings, accept/dismiss/approve workflow, report export.
-3. Real evaluation after the full brief unlocks: held-out defect benchmark, citation accuracy and clean-case false-positive rate.
+2. Real evaluation after the full brief unlocks: held-out defect benchmark, citation accuracy and clean-case false-positive rate.
 
 ## Rules & memory
 

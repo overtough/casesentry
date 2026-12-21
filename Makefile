@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: setup test eval check ci
+.PHONY: setup test eval demo check ci
 
 setup:
 	git config core.hooksPath .githooks
@@ -11,6 +11,9 @@ test:
 
 eval:
 	$(PYTHON) -m casesentry.evaluate --summary
+
+demo:
+	$(PYTHON) -m casesentry.web
 
 check: test eval
 
