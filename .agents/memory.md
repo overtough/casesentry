@@ -1,6 +1,6 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-22 · Turn 5_
+_Updated: 2026-12-22 · Turn 6_
 
 ## Goal
 Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: pre-registration prototype + abstract prep.
@@ -31,6 +31,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Every finding requires evidence; LLM output is untrusted until quote/path/confidence validation passes; rejected proposals stay audited; never auto-correct or auto-submit — human reviewer decides.
 - Scripted semantic replay is labeled as validation/grounding check, never presented as live model or real-world accuracy.
 - Rules/memory live as concise Markdown in `.agents/`; README is human onboarding only; memory updated in place every turn.
+- GitHub repo About: "CaseSentry: catches hidden quality issues in pharmacovigilance safety cases with quote-grounded findings and human-in-the-loop review. NEST 3.0 PS 01." Topics: pharmacovigilance, drug-safety, safety-cases, clinical-trials, quality-assurance, evidence-grounding, llm, human-in-the-loop, python, hackathon, nest3.
 - **Every new build MUST be a commit** (code + tests + docs together); DevOps cycle plan -> change -> `make check` -> CHANGELOG/version -> commit -> tag -> CI. `main` stays green.
 - Reviewer UI is a zero-dependency stdlib server + single HTML file; in-memory demo state; synthetic data only.
 
