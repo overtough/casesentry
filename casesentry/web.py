@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 from .engine import review_case
+from .semantic import SemanticReviewer, provider_from_env
 from .synthetic import generate_cases
 
 _INDEX = Path(__file__).with_name("static") / "index.html"
@@ -27,14 +28,20 @@ def _utc_now() -> str:
 class ReviewStore:
     """In-memory review state for the synthetic demo cases."""
 
-    def __init__(self, cases: list[dict[str, Any]] | None = None) -> None:
+    def __init__(
+        self,
+        cases: list[dict[str, Any]] | None = None,
+        semantic_reviewer: SemanticReviewer | None = None,
+    ) -> None:
         source = cases if cases is not None else generate_cases()
+        self.semantic_reviewer = semantic_reviewer
         self._lock = threading.RLock()
         self._order: list[str] = []
         self._cases: dict[str, dict[str, Any]] = {}
         self._findings: dict[str, list[dict[str, Any]]] = {}
         self._decisions: dict[str, dict[str, str]] = {}
         self._audit: list[dict[str, str]] = []
+        self._semantic_errors: dict[str, str] = {}
 
         for case in source:
             case_id = str(case.get("case_id", ""))
@@ -43,9 +50,20 @@ class ReviewStore:
             self._order.append(case_id)
             public_case = deepcopy(case)
             public_case.pop("_expected", None)
+            public_case.pop("_expected_semantic", None)
             self._cases[case_id] = public_case
-            self._findings[case_id] = [finding.to_dict() for finding in review_case(case)]
+            findings = [finding.to_dict() for finding in review_case(case)]
+            if semantic_reviewer is not None:
+                outcome = semantic_reviewer.review(case)
+                findings.extend(finding.to_dict() for finding in outcome.findings)
+                if outcome.error:
+                    self._semantic_errors[case_id] = outcome.error
+            self._findings[case_id] = findings
             self._decisions[case_id] = {}
+
+    @property
+    def semantic_enabled(self) -> bool:
+        return self.semantic_reviewer is not None
 
     @staticmethod
     def _key(code: str, target: str) -> str:
@@ -188,6 +206,13 @@ class ReviewStore:
                 "fixture": "synthetic",
                 "note": "Synthetic fixture review. Decision support only; not for clinical use.",
                 "totals": self.totals(),
+                "semantic_review": {
+                    "enabled": self.semantic_enabled,
+                    "errors": [
+                        {"case_id": case_id, "error": error}
+                        for case_id, error in sorted(self._semantic_errors.items())
+                    ],
+                },
                 "cases": cases,
                 "audit_log": list(self._audit),
             }
@@ -237,7 +262,14 @@ class CaseSentryHandler(BaseHTTPRequestHandler):
             self._send(200, page, "text/html; charset=utf-8")
             return
         if path == "/api/cases":
-            self._json(200, {"cases": self.store.list_cases(), "totals": self.store.totals()})
+            self._json(
+                200,
+                {
+                    "cases": self.store.list_cases(),
+                    "totals": self.store.totals(),
+                    "semantic_enabled": self.store.semantic_enabled,
+                },
+            )
             return
         if path == "/api/report":
             self._json(200, self.store.report())
@@ -299,8 +331,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
-    server = create_server(args.host, args.port)
+    provider = provider_from_env()
+    semantic_reviewer = SemanticReviewer(provider) if provider is not None else None
+    store = ReviewStore(semantic_reviewer=semantic_reviewer)
+    server = create_server(args.host, args.port, store=store)
     print(f"CaseSentry reviewer UI: http://{args.host}:{server.server_port}")
+    if semantic_reviewer is not None:
+        print(f"Semantic layer: enabled ({provider.model})")
+    else:
+        print(
+            "Semantic layer: disabled (set CASESENTRY_LLM_BASE_URL and "
+            "CASESENTRY_LLM_MODEL to enable)"
+        )
     print("Synthetic fixtures only — decision support; human review required. Ctrl+C to stop.")
     try:
         server.serve_forever()

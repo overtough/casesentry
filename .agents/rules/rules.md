@@ -42,6 +42,7 @@ Rollback with `git revert <commit>` or the previous release tag; never rewrite s
 - Every finding MUST carry: `code`, `target`, `severity`, `category`, `message`, `confidence`, and non-empty `evidence`.
 - Evidence is either a structured field path/value or an exact narrative quote with character offsets. No flag without evidence.
 - Narrative heuristics are verification cues at lower confidence; do not present them as facts. Prefer abstention over guessing.
+- LLM proposals MUST pass `semantic.py` validation: exact narrative quote with offsets, resolvable target, allowed code/severity, confidence at or above threshold. Rejected proposals stay in the rejection audit and never appear as findings.
 - Use synthetic data only in this repo. No real patient data, PII, credentials or private company data. `.env` is gitignored.
 - Never make clinical or regulatory effectiveness claims; describe what the software checks and what the evaluation actually measured.
 
@@ -58,7 +59,7 @@ Rollback with `git revert <commit>` or the previous release tag; never rewrite s
 
 - Distinguish synthetic fixture checks from real-world performance. State sample sizes and metric definitions.
 - No marketing language or unverified numbers. Report exact committed outputs; keep conclusions narrower than the evidence.
-- Any future LLM/RAG layer must require verified quotes, structured output validation and explicit abstention. Measure precision, recall/F1, citation accuracy and clean-case false-positive rate on held-out cases.
+- Any LLM/RAG layer must require verified quotes, structured output validation and explicit abstention. Measure precision, recall/F1, citation accuracy and clean-case false-positive rate; distinguish scripted replay validation from live model detection accuracy.
 
 ## Verification Gate
 

@@ -2,6 +2,20 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- Optional LLM semantic review layer (`casesentry/semantic.py`): strict JSON proposal validation, exact narrative-quote re-grounding with offsets, structured field-path resolution, code/target/severity/confidence gates, dedupe, rejection audit and abstention. Provider failures never crash case review.
+- Minimal `OpenAICompatibleProvider` for any `/chat/completions` endpoint, configured via `CASESENTRY_LLM_BASE_URL`, `CASESENTRY_LLM_MODEL`, `CASESENTRY_LLM_API_KEY`, `CASESENTRY_LLM_TIMEOUT_S`.
+- Synthetic narrative-only contradiction fixtures and scripted replay provider (`semantic_synthetic.py`), replay evaluation CLI (`semantic_eval.py`), and unit tests.
+- Reviewer UI/API now runs semantic review when configured and reports semantic errors in the exported report.
+
+### Changed
+- `make eval` runs both deterministic synthetic evaluation and scripted semantic replay evaluation; pre-commit hook runs `make check`.
+
+### Notes
+- Scripted replay verifies validation/grounding gates only, not live LLM detection accuracy; real evaluation still needs configured credentials and the official brief.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

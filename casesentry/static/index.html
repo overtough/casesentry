@@ -308,7 +308,7 @@
 
       const findingsHtml = findings.length
         ? findings.map(renderFinding).join('')
-        : '<div class="empty">No deterministic issues found for this case. This is not a clean bill of health — semantic review is still pending.</div>';
+        : '<div class="empty">No issues found by the active review layers. This is not a clean bill of health.</div>';
 
       $('main').innerHTML = `
         <div class="topbar">
