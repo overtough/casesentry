@@ -1,6 +1,6 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-22 · Turn 7_
+_Updated: 2026-12-22 · Turn 8_
 
 ## Goal
 Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: pre-registration prototype + abstract prep.
@@ -19,13 +19,15 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Optional LLM semantic layer in `semantic.py`: OpenAI-compatible `/chat/completions` provider configured only via env (`CASESENTRY_LLM_BASE_URL`, `CASESENTRY_LLM_MODEL`, `CASESENTRY_LLM_API_KEY`, `CASESENTRY_LLM_TIMEOUT_S`); strict JSON `findings` validation (allowed code/target/severity, confidence >= 0.7, max 12), exact narrative quote re-grounding with offsets, structured field-path resolution, dedupe, rejection audit; provider/JSON failures captured without crashing case review. No auto-correction.
 - Semantic fixtures: `semantic_synthetic.py` (10 narrative-only hidden-contradiction cases; 10 gold findings) + scripted test-double provider with 8 adversarial invalid proposals; `semantic_eval.py` replay evaluation. Replay validates gates/grounding only, not live LLM accuracy.
 - Reviewer UI + JSON API (`web.py` + `static/index.html`): `make demo` at `http://127.0.0.1:8000`; case queue/filters, narrative evidence highlighting, findings accept/dismiss/reopen, audit log, review-report export. Runs semantic layer when configured; reports `semantic_review` + errors in export; in-memory synthetic demo state only.
-- DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.4.0` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`.
+- PS 01 5-slide abstract draft v0.1: `deliverables/PS01_CaseSentry_5Slide_Abstract.pptx` (5 slides, 55,134 bytes) + `.pdf` (5 pages, 16:9, 1,029,285 bytes); generator `scripts/build_abstract_deck.py` (python-pptx) with speaker notes on all slides. Sections: problem & thesis; approach & methodology; model choice/setup + training/evaluation protocol; results & visualisations; challenges & next steps. Team/faculty mentor placeholders remain; draft labels say public summary + synthetic/scripted only.
+- DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.4.1` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.4.1`.
 - Remote: `origin` → https://github.com/overtough/casesentry.git; `main` tracks `origin/main`; first push succeeded 2026-12-22 (commit 5d3a641); release tags `v0.1.0`–`v0.4.0` pushed.
 - GitHub Actions CI verified green on the first two pushed commits (`5d3a641`, `1f83e10`), e.g. run https://github.com/overtough/casesentry/actions/runs/51132226221 (completed success).
 - Verified (2026-12-22):
   - `make check` -> 27 tests OK (7 engine + 7 web + 13 semantic); core eval 26 cases, 16 expected/predicted, TP 16, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only).
   - Semantic replay: 10 cases, 10 expected/predicted, TP 10, FP 0, FN 0, P/R/F1 1.0; 8 adversarial proposals rejected (2 invalid_target, duplicate_finding, invalid_severity, invalid_target_for_code, low_confidence, quote_not_in_narrative, unknown_code). **Scripted replay only.**
   - Default CLI smoke: `python3 -m casesentry.web --port 8765` -> `/api/cases` HTTP 200, 26 cases, 16 open, `semantic_enabled: false`; inline JS `node --check` OK.
+  - Abstract deck: PPTX slides=5, PDF pages=5, speaker notes present on all slides; all 5 slides rendered via LibreOffice at 108 DPI and visually inspected (no overflow/overlap).
 
 ## Decisions
 - PS 01 primary; PS 04 optional hedge only if team bandwidth allows.
@@ -36,12 +38,13 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - GitHub repo About: "CaseSentry: catches hidden quality issues in pharmacovigilance safety cases with quote-grounded findings and human-in-the-loop review. NEST 3.0 PS 01." Topics: pharmacovigilance, drug-safety, safety-cases, clinical-trials, quality-assurance, evidence-grounding, llm, human-in-the-loop, python, hackathon, nest3.
 - **Every new build MUST be a commit** (code + tests + docs together); DevOps cycle plan -> change -> `make check` -> CHANGELOG/version -> commit -> tag -> CI. `main` stays green.
 - Reviewer UI is a zero-dependency stdlib server + single HTML file; in-memory demo state; synthetic data only.
+- Abstract deck v0.1 is explicitly a draft: numbers are labelled synthetic/scripted; no live-LLM or real-world claims; team/faculty mentor placeholders stay until registration.
 
 ## Next Steps
 1. **User ask:** register for NEST 3.0 (team + faculty mentor for Build stage) and share/unlock PS 01 full brief + data schema; confirm team/mentor status.
 2. **User ask:** provide LLM access for live semantic evaluation/demo (env vars above, any OpenAI-compatible endpoint/model/key) or confirm preferred provider.
 3. Run live semantic evaluation with the real provider on semantic fixtures + held-out semantic contradiction cases; measure actual precision/recall/F1, quote-grounding rate, clean-case false-positive rate, rejection reasons (not scripted replay).
-4. Draft the 5-slide PS 01 abstract (problem understanding, approach/methodology, model choice/setup, training/evaluation, results/visualisations, challenges/next steps) using only verified numbers with synthetic/scripted labels.
+4. Finalise abstract v0.1: fill team/faculty mentor names, confirm dates, replace synthetic-only numbers with live/brief results when available, proofread and submit before 24 Jan 2027 (extension 31 Jan for teams registered by 24 Jan).
 5. After brief unlock: align schema/taxonomy and fixtures to official data; real held-out defect benchmark; PDF/DOCX report export if required.
 6. Keep GitHub Actions CI green on every push; release tags `v0.1.0`–`v0.4.0` are now on `origin`.
 

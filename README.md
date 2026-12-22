@@ -2,7 +2,7 @@
 
 **Pre-finalisation QA copilot for pharmacovigilance safety cases.** CaseSentry catches hidden quality issues that standard safety-case checks miss, attaches evidence to every flag, and leaves correction decisions to a human reviewer.
 
-> Status: local reviewer demo + optional LLM semantic layer on synthetic fixtures. Full brief/data unlock after team registration with NEST 3.0.
+> Status: local reviewer demo + optional LLM semantic layer + 5-slide PS 01 abstract draft on synthetic fixtures. Full brief/data unlock after team registration with NEST 3.0.
 
 ## What exists now
 
@@ -17,6 +17,12 @@
 - `casesentry/semantic.py` — optional LLM semantic review via any OpenAI-compatible `/chat/completions` endpoint: strict JSON proposals, exact narrative-quote re-grounding with offsets, structured field-path resolution, code/target/severity/confidence validation, dedupe, rejection audit and abstention. Configured only through environment variables; no key committed.
 - `casesentry/semantic_synthetic.py` + `casesentry/semantic_eval.py` — scripted replay benchmark: narrative-only contradictions plus adversarial invalid proposals; validates quote/path/confidence gates (not live model accuracy).
 
+## PS 01 5-slide abstract — draft v0.1
+
+- [PPTX](deliverables/PS01_CaseSentry_5Slide_Abstract.pptx) · [PDF](deliverables/PS01_CaseSentry_5Slide_Abstract.pdf) — five slides covering problem & thesis, approach & methodology, model choice/setup & evaluation protocol, verified synthetic/scripted results & visualisation, and challenges/next steps. Speaker notes are included.
+- [build_abstract_deck.py](scripts/build_abstract_deck.py) regenerates the deck with python-pptx.
+- Draft labels: public PS 01 summary + synthetic fixtures/scripted replay only; team & faculty mentor details and official brief/data pending registration.
+
 ## Run
 
 ```sh
@@ -27,7 +33,7 @@ make eval    # both evaluation summaries
 make demo    # local reviewer UI at http://127.0.0.1:8000
 ```
 
-No third-party dependencies yet (Python 3.10+ standard library only). Override the demo port with `python3 -m casesentry.web --port 8765`.
+The application and checks use only the Python standard library (Python 3.10+). The abstract generator additionally requires `python-pptx` (`scripts/build_abstract_deck.py`). Override the demo port with `python3 -m casesentry.web --port 8765`.
 
 Optional LLM semantic layer (OpenAI-compatible endpoint):
 
@@ -54,6 +60,7 @@ Rollback: `git revert <commit>` or checkout the previous release tag.
 
 1. Live LLM semantic evaluation with real credentials on the replay fixtures and held-out semantic cases (not yet measured).
 2. Real evaluation after the full brief unlocks: held-out defect benchmark, citation accuracy and clean-case false-positive rate, plus PDF/DOCX report export if required.
+3. Finalise the abstract with team/faculty mentor details, official brief alignment, any live semantic results, and proofreading before submission.
 
 ## Rules & memory
 

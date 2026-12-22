@@ -2,6 +2,15 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.4.1] - 2026-12-22
+
+### Added
+- PS 01 five-slide abstract deck draft (PPTX + PDF) covering problem & thesis, approach & methodology, model choice/setup & evaluation protocol, verified synthetic/scripted results & visualisation, and challenges/next steps; includes speaker notes.
+- Reproducible deck generator in `scripts/build_abstract_deck.py` (requires python-pptx).
+
+### Notes
+- Draft only: numbers are labelled synthetic fixtures/scripted replay; not live-LLM or real-world accuracy. Team/faculty mentor details and official PS 01 brief/data pending NEST registration.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
