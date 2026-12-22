@@ -21,6 +21,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Reviewer UI + JSON API (`web.py` + `static/index.html`): `make demo` at `http://127.0.0.1:8000`; case queue/filters, narrative evidence highlighting, findings accept/dismiss/reopen, audit log, review-report export. Runs semantic layer when configured; reports `semantic_review` + errors in export; in-memory synthetic demo state only.
 - DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.4.0` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`.
 - Remote: `origin` → https://github.com/overtough/casesentry.git; `main` tracks `origin/main`; first push succeeded 2026-12-22 (commit 5d3a641); release tags `v0.1.0`–`v0.4.0` pushed.
+- GitHub Actions CI verified green on the first two pushed commits (`5d3a641`, `1f83e10`), e.g. run https://github.com/overtough/casesentry/actions/runs/51132226221 (completed success).
 - Verified (2026-12-22):
   - `make check` -> 27 tests OK (7 engine + 7 web + 13 semantic); core eval 26 cases, 16 expected/predicted, TP 16, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only).
   - Semantic replay: 10 cases, 10 expected/predicted, TP 10, FP 0, FN 0, P/R/F1 1.0; 8 adversarial proposals rejected (2 invalid_target, duplicate_finding, invalid_severity, invalid_target_for_code, low_confidence, quote_not_in_narrative, unknown_code). **Scripted replay only.**
@@ -42,10 +43,9 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 3. Run live semantic evaluation with the real provider on semantic fixtures + held-out semantic contradiction cases; measure actual precision/recall/F1, quote-grounding rate, clean-case false-positive rate, rejection reasons (not scripted replay).
 4. Draft the 5-slide PS 01 abstract (problem understanding, approach/methodology, model choice/setup, training/evaluation, results/visualisations, challenges/next steps) using only verified numbers with synthetic/scripted labels.
 5. After brief unlock: align schema/taxonomy and fixtures to official data; real held-out defect benchmark; PDF/DOCX report export if required.
-6. Check the first GitHub Actions CI run on `origin/main`; verify it is green and fix any workflow issue.
+6. Keep GitHub Actions CI green on every push; release tags `v0.1.0`–`v0.4.0` are now on `origin`.
 
 ## Open Questions / Blockers
 - Full brief/data locked behind NEST registration (user/team action required).
 - LLM provider not configured yet; live model evaluation/demo pending credentials.
 - NEST team + faculty mentor for Build stage not confirmed.
-- First GitHub Actions CI run on `origin/main` not verified yet.
