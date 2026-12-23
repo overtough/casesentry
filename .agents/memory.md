@@ -1,6 +1,6 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-23 · Turn 10_
+_Updated: 2026-12-23 · Turn 11_
 
 ## Goal
 Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: official-brief + official-template aligned; pre-registration prototype + official-template abstract deck.
@@ -21,6 +21,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Optional LLM semantic layer in `semantic.py`: OpenAI-compatible `/chat/completions` provider configured only via env (`CASESENTRY_LLM_BASE_URL`, `CASESENTRY_LLM_MODEL`, `CASESENTRY_LLM_API_KEY`, `CASESENTRY_LLM_TIMEOUT_S`); strict JSON `findings` validation (allowed code/target/severity, confidence >= 0.7, max 12), exact narrative quote re-grounding with offsets, structured field-path resolution, dedupe, rejection audit; provider/JSON failures captured without crashing case review. No auto-correction.
 - Semantic fixtures: `semantic_synthetic.py` (10 narrative-only hidden-contradiction cases; 10 gold findings) + scripted test-double provider with 8 adversarial invalid proposals; `semantic_eval.py` replay evaluation. Replay validates gates/grounding only, not live LLM accuracy.
 - Reviewer UI + JSON API (`web.py` + `static/index.html`): `make demo` at `http://127.0.0.1:8000`; case queue/filters, narrative evidence highlighting, findings accept/dismiss/reopen, audit log, review-report export. Runs semantic layer when configured; reports `semantic_review` + errors in export; in-memory synthetic demo state only.
+- **Outbound clarification email (2026-12-23 19:07:24 IST):** from `anuragkrishnavennela@gmail.com` to `support+NEST3@hack2skill.com`, subject "Follow-up: NEST 3.0 abstract slide count (template 7 slides vs 5-slide guideline)" — asks whether the 5-slide limit means the five content slides in the official 7-slide template (title + 5 content + thank-you) or a total of 5 incl. title/thank-you. Verified in Work / Sent Mail; raw subject header PASS; question wording exact. An earlier 19:02:47 message landed with a blank subject / lightly auto-edited wording; the 19:07 follow-up is the clean request. **Awaiting reply.**
 - **Official-brief gap:** current prototype covers structured fields + narrative deterministic/semantic checks only. It does NOT yet implement source documents, follow-ups, version history, label versions, comparable cases, timeline/unusual-pattern signals, or the safety-DB read-only sidecar performance benchmark.
 - **Official-template abstract deck (draft):** `deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pptx` (7 slides, 3,536,670 bytes) + `.pdf` (7 pages, 1,301,563 bytes) — preserves Novartis/H2S branding/logos/right gradient strip/thank-you slide; title fields filled (Team Name CaseSentry, Team Leader Anurag Krishna Vennela, PS 01, Detect hidden quality issues in safety case data); notes on all 5 content slides. Generator `scripts/build_abstract_deck.py` fills the user-provided template via `--template`; old custom v0.2 deck retired/removed.
 - DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.5.0` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`–`v0.5.0`.
@@ -52,6 +53,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 4. Design/benchmark read-only asynchronous sidecar against safety-DB baseline: added latency, throughput, availability; never block writes.
 5. Run live LLM semantic evaluation + official-data held-out defect benchmark: precision/recall/F1, citation/grounding accuracy, clean-case FP rate, reviewer time, rejection reasons; real report formats if required.
 6. Confirm team name/leader/faculty mentor; finalize official-template abstract with official-brief data/live results when available, confirm dates, proofread and submit before 24 Jan 2027 (extension 31 Jan for teams registered by 24 Jan); keep CI green and tags pushed on `origin`.
+7. Await Hack2skill clarification on the abstract slide count; if a total of 5 slides is required, adapt the official-template deck before submission.
 
 ## Open Questions / Blockers
 - Full brief/data locked behind NEST registration (user/team action required).
@@ -60,3 +62,4 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Official dataset/schema/labels received only via briefing slides (not yet the full data package); certification/registration status unconfirmed.
 - No official-data, live-LLM or safety-DB performance measurements yet.
 - Title fields are draft assumptions: Team Name "CaseSentry", Team Leader "Anurag Krishna Vennela"; confirm official team name/members/leader (template source not committed).
+- Awaiting Hack2skill reply: does the "5-slide abstract" limit refer to the five content slides inside the 7-slide official template (title + content + thank-you), or a total of 5 including title/thank-you?
