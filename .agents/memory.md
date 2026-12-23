@@ -1,6 +1,6 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-23 · Turn 11_
+_Updated: 2026-12-23 · Turn 12_
 
 ## Goal
 Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: official-brief + official-template aligned; pre-registration prototype + official-template abstract deck.
@@ -13,6 +13,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Official abstract template provided by user: `~/Downloads/NEST3_AbstractSubmission_PS[number]_[TeamName].pptx` (7 slides = title + 5 content + thank-you; 10×5.625 in; Novartis/H2S logos, right gradient strip; read-only/not committed).
 
 ## Current State
+- Structure confirmed: `.agents/memory.md` + `.agents/rules/rules.md` (rules folder); root `AGENTS.md` points agents to both. Memory updated in place every turn.
 - NEST workspace is a git repo. Rules synthesized from NeuraX, ama1gam, Tangerine, q2-drdos, MemoryVerse, ACM and Evidence Extraction `.agents` rules.
 - Deterministic layer in `casesentry/engine.py` — rule codes:
   `MISSING_FIELD`, `INVALID_DATE`, `IMPLAUSIBLE_AGE`, `PRODUCT_DATE_ORDER`, `EVENT_DATE_ORDER`, `ONSET_AFTER_RECEIPT`, `SERIOUS_WITHOUT_CRITERIA`, `CRITERIA_WITHOUT_SERIOUS`, `FATAL_OUTCOME_NOT_SERIOUS`, `DEATH_CRITERION_MISSING`, `RESOLVED_WITHOUT_RESOLUTION_DATE`, `NARRATIVE_HOSPITALIZATION_UNRECORDED` (0.6), `NARRATIVE_DEATH_UNRECORDED` (0.6).
