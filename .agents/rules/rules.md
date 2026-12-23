@@ -55,6 +55,7 @@ Rollback with `git revert <commit>` or the previous release tag; never rewrite s
 - Keep rules deterministic, isolated and named by stable codes. A new rule needs at least one positive test, one clean/negative case, and an entry in the synthetic fixture set.
 - Update `README.md` when run commands or capabilities change. Keep docs short and honest.
 - Performance guardrail: read-only sidecar, async/incremental where possible, no blocking writes to the safety database; benchmark added latency, throughput and availability against baseline for any new check or retrieval path.
+- Abstract deliverable MUST use the official NEST 3.0 template structure (title slide + five content slides + THANK YOU slide), preserve Novartis/H2S logos, layout and branding, fill the title fields, and label synthetic/scripted figures and pending gaps. The user-provided template file is read-only and not committed to the repo.
 - Docs format: keep rules and memory as concise Markdown in `.agents/` (`rules/rules.md`, `memory.md`). `README.md` is human onboarding only; YAML is limited to small machine-readable frontmatter/config, never prose.
 - Scope lock: touch only files under this NEST repo; never modify other projects or their `.agents/` files.
 

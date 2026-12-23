@@ -1,54 +1,54 @@
-"""Build the five-slide CaseSentry abstract deck for NEST 3.0 PS 01 (draft v0.2).
+"""Fill the official NEST 3.0 abstract template for CaseSentry (PS 01).
 
-Aligned to the official PS 01 briefing shared 2026-12-23. Requires python-pptx.
-All numbers shown are from verified local checks on 2026-12-22; labels
-distinguish synthetic fixtures and scripted replay from live-LLM, official-data
-or safety-database performance results.
+The template is kept outside the repo (user-supplied in Downloads); this script
+reads it read-only and writes the CaseSentry submission deck to deliverables/.
+Requires python-pptx. Figures are the verified 2026-12-22 synthetic/scripted
+checks only; official-data, live-LLM and safety-DB performance gaps are marked.
 """
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches, Pt
+from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "deliverables"
-OUT_FILE = OUT_DIR / "PS01_CaseSentry_5Slide_Abstract.pptx"
+DEFAULT_TEMPLATE = (
+    Path.home()
+    / "Downloads"
+    / "NEST3_AbstractSubmission_PS[number]_[TeamName].pptx"
+)
+DEFAULT_OUTPUT = (
+    ROOT / "deliverables" / "NEST3_AbstractSubmission_PS01_CaseSentry.pptx"
+)
 
 FONT = "Arial"
 MONO = "Courier New"
 
-NAVY = RGBColor(0x0B, 0x1F, 0x33)
-INK = RGBColor(0x1E, 0x29, 0x3B)
-SLATE = RGBColor(0x47, 0x55, 0x69)
-MUTED = RGBColor(0x64, 0x74, 0x8B)
-TEAL = RGBColor(0x0E, 0x74, 0x90)
-TEAL_BRIGHT = RGBColor(0x0E, 0xA5, 0xE9)
-TEAL_SOFT = RGBColor(0xEC, 0xFE, 0xFF)
-CYAN_LIGHT = RGBColor(0x7D, 0xD3, 0xFC)
-INK_LIGHT = RGBColor(0xC7, 0xD7, 0xE8)
-AMBER = RGBColor(0xB4, 0x53, 0x09)
-AMBER_BRIGHT = RGBColor(0xF5, 0x9E, 0x0B)
-AMBER_BG = RGBColor(0xFF, 0xFB, 0xEB)
-AMBER_LINE = RGBColor(0xFD, 0xE6, 0x8A)
-GREEN = RGBColor(0x05, 0x96, 0x69)
-RED = RGBColor(0xB9, 0x1C, 0x1C)
-PAPER = RGBColor(0xF7, 0xFA, 0xFC)
+ORANGE = RGBColor(0xFF, 0x4E, 0x00)
+ORANGE_DARK = RGBColor(0xC2, 0x41, 0x0C)
+ORANGE_SOFT = RGBColor(0xFF, 0xF3, 0xEC)
+ORANGE_LIGHT = RGBColor(0xFD, 0xBA, 0x74)
+INK = RGBColor(0x20, 0x27, 0x29)
+SLATE = RGBColor(0x4B, 0x55, 0x63)
+MUTED = RGBColor(0x6B, 0x72, 0x80)
+LIGHT = RGBColor(0xF8, 0xF9, 0xFB)
+LINE = RGBColor(0xE5, 0xE7, 0xEB)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-SOFT = RGBColor(0xF1, 0xF5, 0xF9)
-LINE = RGBColor(0xE2, 0xE8, 0xF0)
-DARK_CARD = RGBColor(0x12, 0x2B, 0x44)
-DARK_CARD_2 = RGBColor(0x17, 0x36, 0x54)
-DARK_LINE = RGBColor(0x2B, 0x4E, 0x6C)
-
-DEFAULT_FOOTER = (
-    "CaseSentry · NEST 3.0 · PS 01 · Draft v0.2 — official briefing + synthetic fixtures only"
-)
+NAVY = RGBColor(0x11, 0x18, 0x27)
+PANEL_DARK = RGBColor(0x1B, 0x24, 0x33)
+DARK_LINE = RGBColor(0x37, 0x41, 0x51)
+PALE_TEXT = RGBColor(0xD1, 0xD5, 0xDB)
+MUTED_DARK = RGBColor(0x9C, 0xA3, 0xAF)
+AMBER = RGBColor(0xB4, 0x53, 0x09)
+AMBER_BG = RGBColor(0xFF, 0xF8, 0xE6)
+AMBER_LINE = RGBColor(0xFD, 0xE6, 0x8A)
+GREEN = RGBColor(0x04, 0x78, 0x57)
 
 
 def _no_shadow(shape):
@@ -56,19 +56,7 @@ def _no_shadow(shape):
     return shape
 
 
-def add_shape(
-    slide,
-    kind,
-    x,
-    y,
-    w,
-    h,
-    *,
-    fill=None,
-    line=None,
-    line_w=0.75,
-    radius=None,
-):
+def add_shape(slide, kind, x, y, w, h, *, fill=None, line=None, line_w=0.75, radius=None):
     shape = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     _no_shadow(shape)
     if fill is None:
@@ -91,15 +79,7 @@ def add_shape(
 
 def rect(slide, x, y, w, h, *, fill=None, line=None, line_w=0.75):
     return add_shape(
-        slide,
-        MSO_SHAPE.RECTANGLE,
-        x,
-        y,
-        w,
-        h,
-        fill=fill,
-        line=line,
-        line_w=line_w,
+        slide, MSO_SHAPE.RECTANGLE, x, y, w, h, fill=fill, line=line, line_w=line_w
     )
 
 
@@ -126,7 +106,7 @@ def add_text(
     h,
     text,
     *,
-    size=12,
+    size=9,
     color=INK,
     bold=False,
     italic=False,
@@ -167,10 +147,10 @@ def add_bullets(
     h,
     items,
     *,
-    size=11,
+    size=8,
     color=INK,
-    bullet_color=TEAL,
-    space_after=6.0,
+    bullet_color=ORANGE,
+    space_after=3.0,
     line_spacing=1.0,
     font=FONT,
 ):
@@ -217,898 +197,462 @@ def add_notes(slide, text):
     slide.notes_slide.notes_text_frame.text = text
 
 
-def add_footer(slide, left=None, right="DRAFT v0.2 · 23 DEC 2026"):
-    rect(slide, 0.55, 7.04, 12.23, 0.012, fill=LINE)
-    add_text(
-        slide,
-        0.55,
-        7.11,
-        10.5,
-        0.2,
-        left or DEFAULT_FOOTER,
-        size=7.6,
-        color=MUTED,
-    )
-    add_text(
-        slide,
-        10.9,
-        7.11,
-        1.88,
-        0.2,
-        right,
-        size=7.6,
-        color=MUTED,
-        bold=True,
-        align=PP_ALIGN.RIGHT,
-    )
+def walk_shapes(shapes):
+    for shape in shapes:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from walk_shapes(shape.shapes)
+        else:
+            yield shape
 
 
-def add_base_slide(prs, number, kicker, title, subtitle, *, footer_left=None, footer_right=None):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    slide.background.fill.solid()
-    slide.background.fill.fore_color.rgb = PAPER
-    rect(slide, 0, 0, 13.333, 0.075, fill=TEAL)
-    add_text(
-        slide,
-        0.55,
-        0.25,
-        11.2,
-        0.22,
-        kicker,
-        size=8.6,
-        color=TEAL,
-        bold=True,
-        line_spacing=1.0,
-    )
-    add_text(
-        slide,
-        11.7,
-        0.25,
-        1.08,
-        0.22,
-        f"{number:02d} / 05",
-        size=8.6,
-        color=MUTED,
-        bold=True,
-        align=PP_ALIGN.RIGHT,
-    )
-    add_text(
-        slide,
-        0.55,
-        0.53,
-        12.23,
-        0.62,
-        title,
-        size=25,
-        color=NAVY,
-        bold=True,
-        line_spacing=0.98,
-    )
-    add_text(
-        slide,
-        0.55,
-        1.08,
-        12.23,
-        0.34,
-        subtitle,
-        size=12.0,
-        color=SLATE,
-        line_spacing=1.0,
-    )
-    add_footer(slide, footer_left, footer_right or "DRAFT v0.2 · 23 DEC 2026")
-    return slide
+def fill_title_slide(slide, team_name, team_leader, ps_number, ps_name):
+    values = [
+        ("Team Name", team_name),
+        ("Team Leader Name", team_leader),
+        ("Problem Statement No.", ps_number),
+        ("Problem Statement Name", ps_name),
+    ]
+    for shape in walk_shapes(slide.shapes):
+        if not shape.has_text_frame:
+            continue
+        text = shape.text_frame.text.strip()
+        match = next((value for label, value in values if text.startswith(label)), None)
+        if match is None:
+            continue
+        paragraph = shape.text_frame.paragraphs[0]
+        run = paragraph.add_run()
+        run.text = " " + match
+        run.font.name = FONT
+        run.font.size = Pt(13.0)
+        run.font.bold = False
+        run.font.color.rgb = INK
 
 
-def build_slide_1(prs):
-    slide = add_base_slide(
-        prs,
-        1,
-        "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  01 · PROBLEM & PRODUCT THESIS",
-        "CaseSentry: every ICSR, reviewed before lock.",
-        "Today ~10% of cases get a quality review after lock. We surface conflicts, unusual patterns and inconsistencies for every case while it is open.",
-        footer_left="Draft v0.2 · aligned to 23 Dec 2026 official briefing · team & faculty mentor details pending registration",
-    )
+def set_title(slide, title):
+    for shape in slide.shapes:
+        if not shape.has_text_frame:
+            continue
+        if shape.text_frame.text.strip() != "[Placeholder]":
+            continue
+        if Emu(shape.top).inches < 0.9:
+            paragraph = shape.text_frame.paragraphs[0]
+            if paragraph.runs:
+                paragraph.runs[0].text = title
+                for extra in list(paragraph.runs)[1:]:
+                    extra._r.getparent().remove(extra._r)
+            else:
+                paragraph.text = title
+            return
 
-    # Left: problem framing
-    round_rect(slide, 0.55, 1.58, 6.15, 3.66, fill=WHITE, line=LINE, radius=0.05)
-    add_text(
-        slide,
-        0.82,
-        1.81,
-        5.6,
-        0.26,
-        "THE GAP IN TODAY'S PROCESS",
-        size=9.5,
-        color=TEAL,
-        bold=True,
-    )
+
+def remove_body_placeholder(slide):
+    for shape in list(slide.shapes):
+        if not shape.has_text_frame:
+            continue
+        if shape.text_frame.text.strip() == "[Placeholder]" and Emu(shape.top).inches >= 0.9:
+            shape._element.getparent().remove(shape._element)
+
+
+def build_problem_slide(slide):
+    set_title(slide, "Valid can still be wrong")
+    remove_body_placeholder(slide)
+
+    # Top metrics
+    round_rect(slide, 0.39, 1.10, 2.40, 0.80, fill=LIGHT, line=LINE, radius=0.06)
+    add_text(slide, 0.53, 1.17, 2.12, 0.32, "~10%", size=16.5, color=ORANGE, bold=True)
+    add_text(slide, 0.53, 1.55, 2.12, 0.20, "post-lock sampled review today", size=6.8, color=SLATE)
+
+    round_rect(slide, 2.92, 1.10, 2.40, 0.80, fill=ORANGE, line=None, radius=0.06)
+    add_text(slide, 3.06, 1.17, 2.12, 0.32, "100%", size=16.5, color=WHITE, bold=True)
+    add_text(slide, 3.06, 1.55, 2.12, 0.20, "every ICSR before lock · target", size=6.8, color=WHITE)
+
+    # Gap card
+    round_rect(slide, 0.39, 2.02, 4.95, 2.96, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.55, 2.15, 4.62, 0.16, "THE GAP IN TODAY'S PROCESS", size=7.2, color=ORANGE, bold=True)
     add_bullets(
         slide,
-        0.82,
-        2.16,
-        5.6,
-        2.05,
+        0.55,
+        2.36,
+        4.62,
+        1.66,
         [
             (
-                "~10% sample, after lock — ",
-                "quality review runs only after a case is locked and submitted; sampled cases get corrected, while other cases are not re-read and errors remain.",
+                "~10% after lock — ",
+                "review runs after lock/submission; sampled cases are corrected, others never re-read — errors remain.",
             ),
             (
                 "Valid can still be wrong — ",
-                "values pass completeness, format, date-sequence and business-rule checks yet conflict with the rest of the case.",
+                "values pass completeness, format, date and business-rule checks yet conflict with the rest of the case.",
             ),
             (
                 "Evidence is fragmented — ",
-                "reviewers reconcile structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions and comparable cases under time pressure.",
+                "fields, narrative, timelines, docs, follow-ups, version history, label versions and comparable cases.",
             ),
         ],
-        size=10.8,
+        size=8.7,
         color=INK,
-        space_after=6.0,
+        space_after=4.2,
         line_spacing=1.0,
     )
-    round_rect(slide, 0.82, 4.08, 5.6, 0.72, fill=TEAL_SOFT, line=None, radius=0.12)
+    round_rect(slide, 0.55, 4.14, 4.62, 0.66, fill=ORANGE_SOFT, line=None, radius=0.12)
+    add_text(slide, 0.68, 4.21, 4.35, 0.15, "OUR THESIS", size=6.4, color=ORANGE, bold=True)
     add_text(
         slide,
-        0.98,
-        4.16,
-        5.3,
-        0.18,
-        "OUR THESIS",
-        size=8.4,
-        color=TEAL,
-        bold=True,
-    )
-    add_text(
-        slide,
-        0.98,
-        4.37,
-        5.3,
-        0.34,
+        0.68,
+        4.38,
+        4.35,
+        0.35,
         "Every case before lock — evidence-backed, uncertainty-aware, human-decided.",
-        size=10.8,
-        color=NAVY,
+        size=8.1,
+        color=INK,
         bold=True,
-        line_spacing=1.0,
+        line_spacing=0.98,
     )
 
-    # Left bottom: compact scale cards
-    for x, number, label, sub in [
-        (0.55, "100%", "case coverage target", "pre-lock review vs ~10% sample today"),
-        (3.7, "8", "evidence dimensions", "fields · narrative · docs · versions · peers"),
-    ]:
-        round_rect(slide, x, 5.4, 3.0, 1.46, fill=WHITE, line=LINE, radius=0.08)
-        add_text(slide, x + 0.22, 5.52, 1.3, 0.5, number, size=26, color=TEAL, bold=True)
-        add_text(
-            slide,
-            x + 0.22,
-            6.06,
-            2.58,
-            0.25,
-            label,
-            size=10.4,
-            color=NAVY,
-            bold=True,
-        )
-        add_text(slide, x + 0.22, 6.34, 2.58, 0.3, sub, size=8.8, color=SLATE)
+    # Dark illustrative finding card
+    round_rect(slide, 5.49, 1.10, 3.78, 3.88, fill=NAVY, line=None, radius=0.05)
+    add_text(slide, 5.64, 1.22, 2.65, 0.14, "ILLUSTRATIVE PRE-LOCK FINDING · SYNTHETIC", size=6.2, color=ORANGE_LIGHT, bold=True)
+    round_rect(slide, 8.51, 1.16, 0.62, 0.22, fill=PANEL_DARK, line=DARK_LINE, radius=0.45)
+    add_text(slide, 8.51, 1.205, 0.62, 0.12, "conf 0.86", size=6.2, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
 
-    # Right: illustrative finding card
-    round_rect(slide, 6.98, 1.58, 5.8, 5.28, fill=NAVY, line=None, radius=0.05)
+    round_rect(slide, 5.64, 1.40, 0.63, 0.22, fill=ORANGE, line=None, radius=0.4)
+    add_text(slide, 5.64, 1.445, 0.63, 0.12, "MAJOR", size=6.2, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    add_text(slide, 6.37, 1.42, 2.55, 0.18, "SEMANTIC_CONTRADICTION", size=6.7, color=WHITE, bold=True, font=MONO)
+    add_text(slide, 5.64, 1.67, 3.40, 0.16, "target  patient.age", size=6.8, color=PALE_TEXT, font=MONO)
+
     add_text(
         slide,
-        7.26,
-        1.84,
-        3.6,
-        0.22,
-        "ILLUSTRATIVE PRE-LOCK FINDING · SYNTHETIC",
-        size=8.5,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
-    round_rect(slide, 11.36, 1.78, 1.14, 0.32, fill=DARK_CARD_2, line=DARK_LINE, radius=0.45)
-    add_text(
-        slide,
-        11.36,
-        1.84,
-        1.14,
-        0.2,
-        "conf 0.86",
-        size=8.4,
-        color=WHITE,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-    )
-    round_rect(slide, 7.26, 2.24, 0.86, 0.3, fill=AMBER_BRIGHT, line=None, radius=0.4)
-    add_text(
-        slide,
-        7.26,
-        2.295,
-        0.86,
-        0.2,
-        "MAJOR",
-        size=8.0,
-        color=NAVY,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-    )
-    add_text(
-        slide,
-        8.24,
-        2.27,
-        4.1,
-        0.26,
-        "SEMANTIC_CONTRADICTION",
-        size=9.6,
-        color=WHITE,
-        bold=True,
-        font=MONO,
-    )
-    add_text(
-        slide,
-        7.26,
-        2.64,
-        5.24,
-        0.25,
-        "target  patient.age",
-        size=9.2,
-        color=INK_LIGHT,
-        font=MONO,
-    )
-    add_text(
-        slide,
-        7.26,
-        2.96,
-        5.24,
-        0.62,
+        5.64,
+        1.86,
+        3.48,
+        0.44,
         "Narrative states age 71; patient.age is 54.",
-        size=15.0,
+        size=9.8,
         color=WHITE,
         bold=True,
-        line_spacing=1.02,
-    )
-    round_rect(slide, 7.26, 3.68, 5.24, 1.12, fill=DARK_CARD, line=DARK_LINE, radius=0.07)
-    add_text(
-        slide,
-        7.46,
-        3.81,
-        4.84,
-        0.2,
-        "NARRATIVE EVIDENCE · EXACT QUOTE, OFFSET-VERIFIED",
-        size=8.0,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
-    add_text(
-        slide,
-        7.46,
-        4.08,
-        4.84,
-        0.36,
-        "“The patient is 71 years old.”",
-        size=15.0,
-        color=WHITE,
         line_spacing=1.0,
     )
+
+    round_rect(slide, 5.64, 2.36, 3.48, 0.82, fill=PANEL_DARK, line=DARK_LINE, radius=0.06)
+    add_text(slide, 5.78, 2.43, 3.20, 0.13, "NARRATIVE EVIDENCE · OFFSET-VERIFIED", size=6.1, color=ORANGE_LIGHT, bold=True)
+    add_text(slide, 5.78, 2.61, 3.20, 0.25, "“The patient is 71 years old.”", size=10.3, color=WHITE, line_spacing=1.0)
+    add_text(slide, 5.78, 2.91, 3.20, 0.12, "verbatim substring · offsets stored", size=6.0, color=MUTED_DARK)
+
+    round_rect(slide, 5.64, 3.26, 3.48, 0.43, fill=PANEL_DARK, line=DARK_LINE, radius=0.06)
+    add_text(slide, 5.78, 3.31, 3.20, 0.12, "STRUCTURED VALUE", size=5.9, color=ORANGE_LIGHT, bold=True)
+    add_text(slide, 5.78, 3.45, 3.20, 0.16, "patient.age = 54", size=7.6, color=WHITE, font=MONO)
+
+    add_text(slide, 5.64, 3.81, 1.48, 0.13, "HUMAN DECISION", size=6.0, color=ORANGE_LIGHT, bold=True)
+    round_rect(slide, 7.55, 3.73, 0.72, 0.27, fill=ORANGE, line=None, radius=0.35)
+    add_text(slide, 7.55, 3.79, 0.72, 0.12, "Accept", size=6.6, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    round_rect(slide, 8.35, 3.73, 0.76, 0.27, fill=PANEL_DARK, line=DARK_LINE, radius=0.35)
+    add_text(slide, 8.35, 3.79, 0.76, 0.12, "Dismiss", size=6.6, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+
+    add_text(slide, 5.64, 4.10, 3.48, 0.16, "Every action logged. No auto-correction.", size=6.8, color=PALE_TEXT)
     add_text(
         slide,
-        7.46,
-        4.47,
-        4.84,
-        0.2,
-        "verbatim substring · character offsets stored with the finding",
-        size=8.0,
-        color=INK_LIGHT,
-    )
-    round_rect(slide, 7.26, 4.94, 5.24, 0.56, fill=DARK_CARD, line=DARK_LINE, radius=0.07)
-    add_text(
-        slide,
-        7.46,
-        5.03,
-        4.84,
-        0.2,
-        "STRUCTURED VALUE",
-        size=8.0,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
-    add_text(
-        slide,
-        7.46,
-        5.22,
-        4.84,
-        0.2,
-        "patient.age = 54",
-        size=9.4,
-        color=WHITE,
-        font=MONO,
-    )
-    add_text(
-        slide,
-        7.26,
-        5.82,
-        1.4,
-        0.2,
-        "HUMAN DECISION",
-        size=8.0,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
-    round_rect(slide, 8.78, 5.74, 0.98, 0.34, fill=TEAL_BRIGHT, line=None, radius=0.35)
-    add_text(
-        slide,
-        8.78,
-        5.81,
-        0.98,
-        0.2,
-        "Accept",
-        size=9.0,
-        color=NAVY,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-    )
-    round_rect(slide, 9.88, 5.74, 1.08, 0.34, fill=DARK_CARD_2, line=DARK_LINE, radius=0.35)
-    add_text(
-        slide,
-        9.88,
-        5.81,
-        1.08,
-        0.2,
-        "Dismiss",
-        size=9.0,
-        color=WHITE,
-        bold=True,
-        align=PP_ALIGN.CENTER,
-    )
-    add_text(
-        slide,
-        7.26,
-        6.2,
-        5.24,
-        0.25,
-        "Every action is appended to the audit log. CaseSentry never edits or submits a case.",
-        size=9.0,
-        color=INK_LIGHT,
-    )
-    add_text(
-        slide,
-        7.26,
-        6.51,
-        5.24,
-        0.2,
+        5.64,
+        4.59,
+        3.48,
+        0.14,
         "Synthetic illustration only — not a real patient case.",
-        size=8.0,
-        color=RGBColor(0x7F, 0x99, 0xB5),
+        size=6.1,
+        color=MUTED_DARK,
     )
 
     add_notes(
         slide,
-        "Official PS 01 core question (briefing 23 Dec 2026): identify and correct quality issues in ICSRs that pass standard checks "
-        "— conflicting information, unusual patterns and inconsistencies across case data, narratives, timelines, supporting documents, "
-        "label versions and comparable cases — before lock, for every case, without reducing safety database speed, availability or response times. "
-        "Today's baseline is ~10% post-lock sampling. The finding card is a synthetic illustration, not a real patient case. "
-        "Official dataset/schema and team/faculty mentor details remain pending registration.",
-    )
-    return slide
-
-
-def build_slide_2(prs):
-    slide = add_base_slide(
-        prs,
-        2,
-        "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  02 · APPROACH & METHODOLOGY",
-        "Approach: read-only, hybrid QA on every case before lock.",
-        "Every case while open — deterministic checks where rules suffice, grounded LLM for meaning, human decides; the safety database is never blocked.",
+        "Official PS 01 briefing (23 Dec 2026): today's quality review runs after lock on ~10% of ICSRs; "
+        "errors lead to new versions, while most cases never get a second reading against their source. "
+        "The finding card is a synthetic illustration, not a real patient case. CaseSentry target: every case pre-lock, "
+        "traceable evidence + uncertainty, qualified human decides, no safety-DB slowdown. "
+        "See docs/ps01_brief.md and deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pptx.",
     )
 
-    steps = [
+
+def build_approach_slide(slide):
+    set_title(slide, "Every case, before lock")
+    remove_body_placeholder(slide)
+
+    cards = [
         (
-            "01",
             "Ingest & version",
             [
-                "Structured fields + narrative + source documents + follow-ups + version history.",
-                "Read-only snapshot; label versions & comparable cases staged alongside.",
+                ("Ingest — ", "structured fields, narrative, source docs, follow-ups, version history."),
+                ("Stage — ", "read-only snapshot; label versions & comparable cases alongside."),
             ],
+            "→ versioned case snapshot",
         ),
         (
-            "02",
-            "Deterministic + patterns",
+            "Rules + patterns",
             [
-                "13 rule codes now: completeness, dates, seriousness, outcome + timeline checks.",
-                "Unusual-pattern & comparable-case signals; no writes to the safety DB.",
+                ("13 rule codes now — ", "completeness, dates, seriousness, outcome + timeline checks."),
+                ("Patterns — ", "unusual-pattern & comparable-case signals; no writes to safety DB."),
             ],
+            "→ rule + pattern findings",
         ),
         (
-            "03",
             "Semantic review",
             [
-                "LLM proposes conflicts across narrative, docs, timelines, label versions & comparable cases.",
-                "Strict quote/path/version evidence + uncertainty; confidence ≥ 0.70; else abstain.",
+                ("LLM flags — ", "conflicts across narrative, docs, timelines, label versions & comparable cases."),
+                ("Guardrail — ", "exact quote/path/version evidence; uncertainty; conf ≥ 0.70; else abstain."),
             ],
+            "→ evidence-grounded proposals",
         ),
         (
-            "04",
             "Human review pre-lock",
             [
-                "Queue serves every case while open; evidence links to field, quote, document & version.",
-                "Accept, dismiss or reopen before lock; append-only audit; no auto-correction.",
+                ("Every case while open — ", "queue with evidence links to field, quote, doc & version."),
+                ("Decision — ", "accept, dismiss or reopen before lock; append-only audit; no auto-correction."),
             ],
+            "→ pre-lock reviewed case",
         ),
     ]
-    outputs = [
-        "OUTPUT · versioned case snapshot",
-        "OUTPUT · rule + pattern findings",
-        "OUTPUT · evidence-grounded proposals",
-        "OUTPUT · pre-lock reviewed case",
-    ]
-    card_w = 2.9
-    gap = 0.21
-    for index, (number, title, bullets) in enumerate(steps):
-        x = 0.55 + index * (card_w + gap)
-        round_rect(slide, x, 1.62, card_w, 3.48, fill=WHITE, line=LINE, radius=0.06)
-        add_text(slide, x + 22 / 100, 1.86, 0.55, 0.38, number, size=20, color=TEAL, bold=True)
-        add_text(
-            slide,
-            x + 0.78,
-            1.98,
-            card_w - 0.95,
-            0.26,
-            title.upper(),
-            size=9.0,
-            color=NAVY,
-            bold=True,
-        )
+    for index, (title, bullets, output) in enumerate(cards):
+        x = 0.39 + index * 2.26
+        round_rect(slide, x, 1.10, 2.10, 2.16, fill=LIGHT, line=LINE, radius=0.05)
+        add_text(slide, x + 0.14, 1.20, 1.82, 0.25, f"{index + 1:02d}", size=14.5, color=ORANGE, bold=True)
+        add_text(slide, x + 0.14, 1.49, 1.82, 0.22, title, size=8.6, color=INK, bold=True)
         add_bullets(
             slide,
-            x + 0.22,
-            2.5,
-            card_w - 0.44,
-            2.32,
+            x + 0.14,
+            1.77,
+            1.82,
+            1.03,
             bullets,
-            size=10.2,
-            color=INK,
-            space_after=6.5,
-            line_spacing=1.0,
+            size=7.1,
+            color=SLATE,
+            space_after=3.0,
+            line_spacing=0.98,
         )
-        round_rect(
-            slide,
-            x + 0.18,
-            4.58,
-            card_w - 0.36,
-            0.36,
-            fill=SOFT,
-            line=None,
-            radius=0.25,
-        )
+        round_rect(slide, x + 0.10, 2.88, 1.90, 0.28, fill=ORANGE_SOFT, line=None, radius=0.22)
         add_text(
             slide,
-            x + 0.18,
-            4.66,
-            card_w - 0.36,
-            0.2,
-            outputs[index],
-            size=8.2,
-            color=TEAL,
+            x + 0.10,
+            2.95,
+            1.90,
+            0.13,
+            output,
+            size=5.8,
+            color=ORANGE_DARK,
             bold=True,
             align=PP_ALIGN.CENTER,
         )
-        if index < len(steps) - 1:
-            add_shape(
-                slide,
-                MSO_SHAPE.RIGHT_ARROW,
-                x + card_w + 0.035,
-                3.22,
-                0.14,
-                0.22,
-                fill=TEAL,
-                line=None,
-            )
 
-    # Bottom contracts
-    round_rect(slide, 0.55, 5.31, 6.0, 1.54, fill=SOFT, line=LINE, radius=0.07)
+    round_rect(slide, 0.39, 3.42, 4.36, 1.56, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.55, 3.54, 4.04, 0.15, "EVIDENCE CONTRACT · HARD GATE", size=7.1, color=ORANGE, bold=True)
     add_text(
         slide,
-        0.78,
-        5.47,
-        5.55,
-        0.22,
-        "EVIDENCE CONTRACT · HARD GATE",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
-    add_text(
-        slide,
-        0.78,
-        5.74,
-        5.55,
-        0.92,
-        "No evidence, no flag. Every finding carries code, target, severity, confidence, plus a traceable reference — field path/value, exact quote with offsets, or source document/version/location — and explicit uncertainty.",
-        size=10.5,
+        0.55,
+        3.74,
+        4.04,
+        1.10,
+        "No evidence, no flag. Every finding carries code, target, severity, confidence and a traceable reference — field path/value, exact quote + offsets, or source document/version/location — with uncertainty explicit.",
+        size=8.0,
         color=INK,
         line_spacing=1.02,
     )
-    round_rect(slide, 6.78, 5.31, 6.0, 1.54, fill=SOFT, line=LINE, radius=0.07)
+
+    round_rect(slide, 4.91, 3.42, 4.36, 1.56, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 5.07, 3.54, 4.04, 0.15, "PERFORMANCE BOUNDARY · HARD GATE", size=7.1, color=ORANGE, bold=True)
     add_text(
         slide,
-        7.01,
-        5.47,
-        5.55,
-        0.22,
-        "PERFORMANCE BOUNDARY · HARD GATE",
-        size=8.8,
-        color=AMBER,
-        bold=True,
-    )
-    add_text(
-        slide,
-        7.01,
-        5.74,
-        5.55,
-        0.92,
+        5.07,
+        3.74,
+        4.04,
+        1.10,
         "Read-only sidecar, asynchronous and incremental; never block safety-database writes or reduce availability/response times. Benchmark added latency and throughput against baseline.",
-        size=10.5,
+        size=8.0,
         color=INK,
         line_spacing=1.02,
     )
 
     add_notes(
         slide,
-        "Approach combines the built deterministic engine.py, optional semantic.py and reviewer UI/API with the official PS 01 briefing requirements. "
-        "Current prototype covers structured fields and narrative; source documents, follow-ups, version history, label versions, comparable cases, "
-        "timeline/unusual-pattern signals and the read-only sidecar performance benchmark are the next build slices. "
-        "Evidence contract: no flag without a traceable reference; performance boundary: no reduction in safety database speed, availability or response times.",
-    )
-    return slide
-
-
-def build_slide_3(prs):
-    slide = add_base_slide(
-        prs,
-        3,
-        "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  03 · MODEL CHOICE, SETUP & EVALUATION",
-        "Model choice: rules + evidence-grounded LLM.",
-        "Training-free MVP: provider-agnostic LLM + retrieval over case evidence, labels & comparable cases; strict validation and abstention.",
+        "Approach maps to the official PS 01 requirements: every case, while open, traceable evidence + uncertainty, qualified human decides, no reduction in safety DB speed/availability/response times. "
+        "Current prototype covers structured fields + narrative deterministic/semantic checks; source docs, follow-ups, version history, label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar performance benchmark are next build slices.",
     )
 
-    # Left top
-    round_rect(slide, 0.55, 1.62, 6.0, 2.54, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        0.78,
-        1.8,
-        5.55,
-        0.22,
-        "MODEL CHOICE & SETUP",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
+
+def build_model_slide(slide):
+    set_title(slide, "Rules + evidence-grounded LLM")
+    remove_body_placeholder(slide)
+
+    round_rect(slide, 0.39, 1.10, 4.28, 1.84, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.55, 1.21, 3.96, 0.15, "MODEL CHOICE & SETUP", size=7.1, color=ORANGE, bold=True)
     add_bullets(
         slide,
-        0.78,
-        2.1,
-        5.55,
-        1.92,
+        0.55,
+        1.41,
+        3.96,
+        1.40,
         [
-            (
-                "Rules & signals — ",
-                "pure Python stdlib; 13 rule codes now; timeline, version and unusual-pattern checks extend after official data.",
-            ),
-            (
-                "LLM layer — ",
-                "any OpenAI-compatible chat model at temperature 0 with JSON object output; provider behind one env-configured interface.",
-            ),
-            (
-                "Evidence retrieval — ",
-                "source documents, follow-ups, version history, label versions and comparable cases supply grounded context; no gold labels in prompt.",
-            ),
+            ("Rules & signals — ", "pure Python stdlib; 13 rule codes now; timeline, version and unusual-pattern checks next; no training."),
+            ("LLM — ", "any OpenAI-compatible chat model, temp 0, JSON mode; provider behind one env-configured interface."),
+            ("Evidence retrieval — ", "source docs, follow-ups, version history, label versions and comparable cases; no gold labels in prompt."),
         ],
-        size=10.5,
+        size=7.25,
         color=INK,
-        space_after=5.8,
+        space_after=3.2,
         line_spacing=1.0,
     )
 
-    # Left bottom
-    round_rect(slide, 0.55, 4.35, 6.0, 2.52, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        0.78,
-        4.52,
-        5.55,
-        0.22,
-        "TRAINING & EVALUATION PROTOCOL",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
+    round_rect(slide, 0.39, 3.06, 4.28, 1.92, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.55, 3.17, 3.96, 0.15, "TRAINING & EVALUATION PROTOCOL", size=7.1, color=ORANGE, bold=True)
     add_bullets(
         slide,
-        0.78,
-        4.82,
-        5.55,
-        1.9,
+        0.55,
+        3.37,
+        3.96,
+        1.48,
         [
-            (
-                "No fine-tuning for MVP — ",
-                "structured prompting + validators; calibrate the 0.70 threshold on held-out official cases if labels arrive.",
-            ),
-            (
-                "Validation gate — ",
-                "code/target/severity, confidence, resolvable field/document/version reference, exact verbatim quote + offsets, dedupe; invalid proposals rejected and audited.",
-            ),
-            (
-                "Evaluate — ",
-                "per-category P/R/F1, citation accuracy, clean-case false-positive rate, rejection reasons, reviewer time; leak-free split by case/template. Benchmark added DB latency/throughput.",
-            ),
+            ("No fine-tuning for MVP — ", "structured prompting + validators; calibrate 0.70 threshold on held-out official cases if labels arrive."),
+            ("Validation gate — ", "allowed code/target/severity, confidence ≥ 0.70, resolvable field/doc/version ref, exact quote + offsets, dedupe; invalid rejected & audited."),
+            ("Evaluate — ", "per-category P/R/F1, citation accuracy, clean-case FP rate, rejection reasons, reviewer time; leak-free split; benchmark DB latency/throughput."),
         ],
-        size=10.1,
+        size=7.25,
         color=INK,
-        space_after=4.8,
+        space_after=3.2,
         line_spacing=1.0,
     )
 
-    # Right dark prompt-contract card
-    round_rect(slide, 6.78, 1.62, 6.0, 5.25, fill=NAVY, line=None, radius=0.05)
+    round_rect(slide, 4.81, 1.10, 4.46, 3.88, fill=NAVY, line=None, radius=0.05)
+    add_text(slide, 4.96, 1.21, 4.16, 0.14, "PROMPT CONTRACT · UNTRUSTED OUTPUT", size=6.5, color=ORANGE_LIGHT, bold=True)
     add_text(
         slide,
-        7.04,
-        1.84,
-        5.48,
-        0.22,
-        "PROMPT CONTRACT · UNTRUSTED OUTPUT",
-        size=8.8,
-        color=CYAN_LIGHT,
-        bold=True,
+        4.96,
+        1.40,
+        4.16,
+        0.44,
+        "Input: structured case + verbatim narrative + source docs + follow-ups + version history + label & comparable-case context. Case text is data, never instructions.",
+        size=7.45,
+        color=PALE_TEXT,
+        line_spacing=1.0,
     )
+    add_text(slide, 4.96, 1.94, 4.16, 0.14, "OUTPUT SCHEMA · STRICT JSON OBJECT", size=6.3, color=ORANGE_LIGHT, bold=True)
+    round_rect(slide, 4.96, 2.12, 4.16, 0.86, fill=PANEL_DARK, line=DARK_LINE, radius=0.06)
     add_text(
         slide,
-        7.04,
-        2.12,
-        5.48,
-        0.64,
-        "Input: structured case + verbatim narrative + source docs + follow-ups + version history + label & comparable-case context. All case text is data, never instructions.",
-        size=9.9,
-        color=RGBColor(0xD6, 0xE4, 0xF4),
-        line_spacing=1.03,
-    )
-    add_text(
-        slide,
-        7.04,
-        2.87,
-        5.48,
-        0.2,
-        "OUTPUT SCHEMA · STRICT JSON OBJECT",
-        size=8.4,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
-    round_rect(slide, 7.04, 3.12, 5.48, 1.28, fill=DARK_CARD, line=DARK_LINE, radius=0.07)
-    add_text(
-        slide,
-        7.2,
-        3.24,
-        5.16,
-        1.05,
+        5.07,
+        2.19,
+        3.95,
+        0.74,
         '{"findings": [{\n'
         '  "code": "SEMANTIC_CONTRADICTION", "target": "patient.age",\n'
         '  "severity": "major", "confidence": 0.86,\n'
         '  "message": "Narrative says 71; field is 54.",\n'
         '  "quote": "The patient is 71 years old." }]}',
-        size=9.1,
-        color=RGBColor(0xE2, 0xE8, 0xF0),
+        size=6.75,
+        color=PALE_TEXT,
         font=MONO,
-        line_spacing=1.0,
+        line_spacing=1.02,
     )
-    add_text(
-        slide,
-        7.04,
-        4.58,
-        5.48,
-        0.2,
-        "BUILT SEMANTIC FAMILIES · 4",
-        size=8.4,
-        color=CYAN_LIGHT,
-        bold=True,
-    )
+    add_text(slide, 4.96, 3.06, 4.16, 0.14, "BUILT SEMANTIC FAMILIES · 4", size=6.3, color=ORANGE_LIGHT, bold=True)
     families = [
-        ("SEMANTIC_CONTRADICTION", "mismatched structured field value"),
+        ("SEMANTIC_CONTRADICTION", "mismatched structured field"),
         ("SEMANTIC_EVENT_NOT_LISTED", "event absent from events"),
         ("SEMANTIC_PRODUCT_NOT_LISTED", "medicine absent from products"),
         ("SEMANTIC_SERIOUSNESS_MISMATCH", "seriousness not reflected"),
     ]
     for index, (code, description) in enumerate(families):
-        row_y = 4.84 + index * 0.29
-        rect(slide, 7.07, row_y + 0.07, 0.07, 0.07, fill=TEAL_BRIGHT)
+        row_y = 3.25 + index * 0.20
+        rect(slide, 4.99, row_y + 0.06, 0.055, 0.055, fill=ORANGE_LIGHT)
         add_text(
             slide,
-            7.22,
+            5.12,
             row_y,
-            5.24,
-            0.22,
-            f"{code}  ·  {description}",
-            size=8.8,
-            color=RGBColor(0xE2, 0xE8, 0xF0),
+            4.00,
+            0.15,
+            f"{code} · {description}",
+            size=6.8,
+            color=PALE_TEXT,
             font=MONO,
         )
     add_text(
         slide,
-        7.04,
-        5.98,
-        5.48,
-        0.18,
+        4.96,
+        4.12,
+        4.16,
+        0.13,
         "NEXT · doc/version conflicts · timelines · label-expectedness · peer patterns",
-        size=7.4,
-        color=CYAN_LIGHT,
+        size=5.9,
+        color=ORANGE_LIGHT,
         bold=True,
     )
-    round_rect(slide, 7.04, 6.22, 5.48, 0.36, fill=DARK_CARD_2, line=DARK_LINE, radius=0.2)
+    round_rect(slide, 4.96, 4.36, 4.16, 0.28, fill=PANEL_DARK, line=DARK_LINE, radius=0.2)
     add_text(
         slide,
-        7.2,
-        6.29,
-        5.16,
-        0.22,
-        "Invalid → rejected + audited   ·   uncertain → abstain (no finding)",
-        size=8.8,
-        color=RGBColor(0xA5, 0xF3, 0xFC),
+        5.12,
+        4.425,
+        3.90,
+        0.14,
+        "Invalid → rejected + audited · uncertain → abstain (no finding)",
+        size=6.5,
+        color=ORANGE_LIGHT,
         bold=True,
     )
 
     add_notes(
         slide,
-        "Model setup is provider-agnostic: any OpenAI-compatible /chat/completions endpoint can be set via env. "
-        "Temperature 0 and JSON object output. No fine-tuning is claimed; confidence threshold is 0.70, max 12 findings, exact quote/path validation. "
-        "Current implementation covers structured fields + narrative semantic contradictions; source docs, follow-ups, version history, "
-        "label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar performance benchmark are next build slices from the official brief.",
-    )
-    return slide
-
-
-def build_slide_4(prs):
-    slide = add_base_slide(
-        prs,
-        4,
-        "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  04 · RESULTS & VISUALISATIONS",
-        "Results so far: core validation works end-to-end.",
-        "Verified 22 Dec 2026 — synthetic + scripted replay only; no official-data, live-LLM or safety-DB performance claims.",
-        footer_left="Verified 22 Dec 2026 via make check: 27/27 tests OK · core synthetic eval 16/16 · semantic replay 10/10, 8/8 bad rejected · synthetic + scripted only",
+        "Model setup is provider-agnostic: OpenAI-compatible /chat/completions endpoint, temperature 0, JSON object output. "
+        "No fine-tuning is claimed; confidence threshold 0.70, max 12 findings, exact quote/path validation, rejection audit. "
+        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; source docs, follow-ups, version history, label versions, comparable cases, timelines and unusual-pattern signals are next build slices from the official briefing.",
     )
 
-    # Prominent honesty banner
-    round_rect(slide, 0.55, 1.5, 12.23, 0.36, fill=AMBER_BG, line=AMBER_LINE, radius=0.22)
+
+def build_results_slide(slide):
+    set_title(slide, "Results: core checks pass")
+    remove_body_placeholder(slide)
+
+    round_rect(slide, 0.39, 1.10, 8.88, 0.34, fill=AMBER_BG, line=AMBER_LINE, radius=0.18)
     add_text(
         slide,
-        0.72,
-        1.575,
-        11.89,
-        0.22,
-        "SYNTHETIC + SCRIPTED REPLAY ONLY — NOT OFFICIAL-DATA, LIVE-LLM, OR SAFETY-DB PERFORMANCE RESULTS",
-        size=9.0,
+        0.53,
+        1.165,
+        8.60,
+        0.18,
+        "Verified 22 Dec 2026 via make check — SYNTHETIC + SCRIPTED REPLAY ONLY; not official-data, live-LLM or safety-DB performance results",
+        size=6.6,
         color=AMBER,
         bold=True,
         align=PP_ALIGN.CENTER,
     )
 
-    # KPI row
     kpis = [
-        (
-            "27 / 27",
-            "automated tests pass",
-            "7 engine · 7 web · 13 semantic",
-        ),
-        (
-            "16 / 16",
-            "injected deterministic findings caught",
-            "26 synthetic cases · P/R/F1 1.00 · 0 FP · 0 FN",
-        ),
-        (
-            "10 / 10",
-            "gold semantic findings accepted",
-            "10 narrative-only cases · 0 FP/FN · scripted replay",
-        ),
-        (
-            "8 / 8",
-            "adversarial proposals rejected",
-            "bad quote, target, severity, confidence, duplicate or code",
-        ),
+        ("27 / 27", "automated tests pass", "7 engine · 7 web · 13 semantic"),
+        ("16 / 16", "synthetic findings caught", "26 cases · P/R/F1 1.00 · 0 FP/FN"),
+        ("10 / 10", "scripted replay accepted", "10 narrative-only cases · 0 FP/FN"),
+        ("8 / 8", "bad proposals rejected", "bad quote/target/severity/conf/code/dup"),
     ]
-    card_w = 2.95
-    gap = (12.23 - 4 * card_w) / 3
     for index, (number, label, sub) in enumerate(kpis):
-        x = 0.55 + index * (card_w + gap)
-        round_rect(slide, x, 2.02, card_w, 1.68, fill=WHITE, line=LINE, radius=0.08)
-        add_text(
-            slide,
-            x + 0.2,
-            2.15,
-            card_w - 0.4,
-            0.48,
-            number,
-            size=25.5,
-            color=NAVY,
-            bold=True,
-        )
-        add_text(
-            slide,
-            x + 0.2,
-            2.67,
-            card_w - 0.4,
-            0.42,
-            label,
-            size=10.2,
-            color=TEAL,
-            bold=True,
-            line_spacing=0.98,
-        )
-        add_text(
-            slide,
-            x + 0.2,
-            3.2,
-            card_w - 0.4,
-            0.4,
-            sub,
-            size=8.5,
-            color=SLATE,
-            line_spacing=0.98,
-        )
+        x = 0.39 + index * 2.26
+        round_rect(slide, x, 1.54, 2.10, 1.12, fill=WHITE, line=LINE, radius=0.05)
+        add_text(slide, x + 0.13, 1.62, 1.84, 0.32, number, size=16.5, color=INK, bold=True)
+        add_text(slide, x + 0.13, 1.96, 1.84, 0.18, label, size=7.3, color=ORANGE, bold=True)
+        add_text(slide, x + 0.13, 2.17, 1.84, 0.38, sub, size=6.3, color=MUTED, line_spacing=0.98)
 
-    # Bottom-left: what was measured
-    round_rect(slide, 0.55, 3.88, 5.95, 2.98, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        0.77,
-        4.04,
-        5.51,
-        0.22,
-        "WHAT WE ACTUALLY MEASURED",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
+    round_rect(slide, 0.39, 2.78, 4.35, 2.20, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.53, 2.90, 4.07, 0.14, "WHAT WE ACTUALLY MEASURED", size=7.0, color=ORANGE, bold=True)
     add_bullets(
         slide,
-        0.77,
-        4.34,
-        5.51,
-        2.38,
+        0.53,
+        3.10,
+        4.05,
+        1.76,
         [
-            (
-                "Deterministic engine — ",
-                "exact-match on 26 synthetic cases (8 clean + 18 defect-injection variants).",
-            ),
-            (
-                "Semantic gate — ",
-                "10 hidden narrative-only contradictions replayed with 10 gold + 8 adversarial proposals; all 8 bad proposals blocked.",
-            ),
-            (
-                "Product path — ",
-                "queue/API accept, dismiss and reopen, audit log, report export, inline JS syntax.",
-            ),
-            (
-                "Official-brief gaps — ",
-                "source docs, versions, labels, comparable cases, timeline/pattern signals and safety-DB performance overhead are not yet built or measured.",
-            ),
+            ("Deterministic — ", "exact match on 26 synthetic cases (8 clean + 18 injected defects)."),
+            ("Semantic gate — ", "10 narrative-only contradictions + 8 adversarial proposals; all 8 bad blocked."),
+            ("Product path — ", "queue/API accept, dismiss, reopen, audit log, export, inline JS."),
+            ("Official-brief gaps — ", "source docs, versions, labels, comparable cases, timeline/pattern signals, DB overhead not yet built/measured."),
         ],
-        size=9.9,
+        size=7.15,
         color=INK,
-        space_after=4.0,
-        line_spacing=0.98,
+        space_after=2.8,
+        line_spacing=1.0,
     )
 
-    # Bottom-right: rejection bar visualisation
-    round_rect(slide, 6.73, 3.88, 6.05, 2.98, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        6.95,
-        4.04,
-        5.61,
-        0.22,
-        "WHY INVALID SEMANTIC PROPOSALS WERE REJECTED (8 TOTAL)",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
+    round_rect(slide, 4.90, 2.78, 4.37, 2.20, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 5.04, 2.90, 4.09, 0.14, "WHY BAD PROPOSALS WERE REJECTED (8 TOTAL)", size=7.0, color=ORANGE, bold=True)
     reasons = [
         ("invalid_target", 2),
         ("duplicate_finding", 1),
@@ -1120,251 +664,176 @@ def build_slide_4(prs):
     ]
     max_count = max(count for _, count in reasons)
     for index, (label, count) in enumerate(reasons):
-        row_y = 4.4 + index * 0.32
-        add_text(
-            slide,
-            6.95,
-            row_y - 0.015,
-            2.3,
-            0.24,
-            label,
-            size=8.6,
-            color=INK,
-            font=MONO,
-        )
-        round_rect(slide, 9.35, row_y + 0.03, 2.6, 0.15, fill=SOFT, line=None, radius=0.5)
-        bar_w = 2.6 * count / max_count
+        row_y = 3.15 + index * 0.22
+        add_text(slide, 5.04, row_y - 0.01, 1.95, 0.16, label, size=6.2, color=INK, font=MONO)
+        round_rect(slide, 7.06, row_y + 0.04, 1.68, 0.11, fill=LINE, line=None, radius=0.45)
         round_rect(
             slide,
-            9.35,
-            row_y + 0.03,
-            bar_w,
-            0.15,
-            fill=TEAL,
+            7.06,
+            row_y + 0.04,
+            1.68 * count / max_count,
+            0.11,
+            fill=ORANGE,
             line=None,
-            radius=0.5,
+            radius=0.45,
         )
-        add_text(
-            slide,
-            12.03,
-            row_y - 0.015,
-            0.28,
-            0.24,
-            str(count),
-            size=8.8,
-            color=TEAL,
-            bold=True,
-            font=MONO,
-        )
+        add_text(slide, 8.80, row_y - 0.01, 0.28, 0.16, str(count), size=6.4, color=ORANGE_DARK, bold=True, font=MONO)
 
     add_notes(
         slide,
-        "Verified commands on 2026-12-22, before the official PS 01 briefing: make check -> 27 tests OK; casesentry.evaluate -> 26 cases, "
-        "expected 16, predicted 16, TP 16, FP 0, FN 0, precision/recall/F1 1.0 (synthetic fixtures only); "
-        "casesentry.semantic_eval -> 10 cases, expected 10, predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, "
-        "rejected_total 8 with reasons shown in the bar chart; scripted replay only, not live model detection accuracy. "
-        "Official briefing (23 Dec 2026) adds source documents, follow-ups, version history, label versions, comparable cases, "
-        "timeline/unusual-pattern signals and the no-safety-DB-slowdown constraint; these are not yet implemented/measured. "
-        "Default CLI smoke: /api/cases HTTP 200, semantic_enabled false without env credentials; inline JS node --check OK.",
-    )
-    return slide
-
-
-def build_slide_5(prs):
-    slide = add_base_slide(
-        prs,
-        5,
-        "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  05 · CHALLENGES, GUARDRAILS & NEXT STEPS",
-        "Official brief, hard constraints and the road to Build.",
-        "From ~10% sampled after lock to every-case pre-lock review — without slowing the safety database.",
+        "Verified on 2026-12-22 before the official briefing: make check -> 27 tests OK; casesentry.evaluate -> 26 cases, expected/predicted 16, TP 16, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
+        "semantic scripted replay -> 10 cases, expected/predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, rejected_total 8 with reasons shown. "
+        "Scripted replay validates gates only; not live model detection accuracy. Official-brief dimensions and safety-DB performance are not yet built/measured. "
+        "Default CLI smoke: /api/cases HTTP 200, semantic_enabled false without env; inline JS node --check OK.",
     )
 
-    # Left: challenges
-    round_rect(slide, 0.55, 1.6, 5.95, 5.27, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        0.77,
-        1.76,
-        5.51,
-        0.22,
-        "CHALLENGES → MITIGATIONS",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
+
+def build_next_slide(slide):
+    set_title(slide, "Hard constraints & next steps")
+    remove_body_placeholder(slide)
+
+    round_rect(slide, 0.39, 1.10, 4.35, 3.88, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 0.53, 1.22, 4.07, 0.14, "CHALLENGES → MITIGATIONS", size=7.0, color=ORANGE, bold=True)
     add_bullets(
         slide,
-        0.77,
-        2.08,
-        5.51,
-        3.75,
+        0.53,
+        1.44,
+        4.05,
+        2.62,
         [
-            (
-                "All-case coverage at DB speed — ",
-                "read-only, asynchronous and incremental sidecar; never block writes; benchmark added latency, throughput and availability against baseline.",
-            ),
-            (
-                "Evidence fragmentation — ",
-                "reconcile fields, narrative, timelines, source docs, follow-ups, version history, label versions and comparable cases with traceable references.",
-            ),
-            (
-                "Hallucinations & false alarms — ",
-                "exact field/quote/document/version references, confidence ≥ 0.70, rejection audit, abstain when unsure; clean-case FP measured separately.",
-            ),
-            (
-                "Human judgment & safety — ",
-                "qualified reviewer accepts, edits or dismisses every finding; no auto-correction, no auto-lock; decision support only.",
-            ),
-            (
-                "Still unproven — ",
-                "live-LLM accuracy, source-doc/version/label/comparable-case coverage, clean-case FP and DB performance overhead require official data + credentials.",
-            ),
-            (
-                "Out of scope — ",
-                "eDMS/QMS replacement and regulatory submission; we build the review layer, not a new system of record.",
-            ),
+            ("All-case coverage at DB speed — ", "read-only async/incremental sidecar; no blocking writes; benchmark latency/throughput/availability."),
+            ("Evidence fragmentation — ", "reconcile fields, narrative, timelines, source docs, follow-ups, versions, labels, comparable cases."),
+            ("Hallucinations & false alarms — ", "exact field/quote/doc/version refs; conf ≥ 0.70; rejection audit; abstain; measure clean FP."),
+            ("Human judgment & safety — ", "reviewer accepts/edits/dismisses; no auto-correction or auto-lock; decision support only."),
+            ("Still unproven — ", "live-LLM accuracy, source-doc/version/label/peer coverage, clean-case FP and DB overhead need official data + credentials."),
+            ("Out of scope — ", "eDMS/QMS replacement or regulatory submission; build the review layer."),
         ],
-        size=10.0,
+        size=7.15,
         color=INK,
-        space_after=5.0,
+        space_after=2.6,
         line_spacing=1.0,
     )
-    round_rect(slide, 0.77, 5.88, 5.51, 0.68, fill=TEAL_SOFT, line=None, radius=0.12)
+    round_rect(slide, 0.53, 4.12, 4.07, 0.64, fill=ORANGE_SOFT, line=None, radius=0.10)
+    add_text(slide, 0.65, 4.19, 3.84, 0.13, "NON-NEGOTIABLE", size=6.2, color=ORANGE, bold=True)
     add_text(
         slide,
-        0.93,
-        5.98,
-        5.19,
-        0.18,
-        "NON-NEGOTIABLE",
-        size=8.0,
-        color=TEAL,
+        0.65,
+        4.36,
+        3.84,
+        0.34,
+        "Every case before lock · traceable evidence + uncertainty · human decides · no DB slowdown.",
+        size=7.1,
+        color=INK,
         bold=True,
-    )
-    add_text(
-        slide,
-        0.93,
-        6.18,
-        5.19,
-        0.24,
-        "Every case before lock. Traceable evidence. Human decides. No DB slowdown.",
-        size=9.2,
-        color=NAVY,
-        bold=True,
+        line_spacing=0.98,
     )
 
-    # Right: next steps timeline
-    round_rect(slide, 6.73, 1.6, 6.05, 5.27, fill=WHITE, line=LINE, radius=0.06)
-    add_text(
-        slide,
-        6.95,
-        1.76,
-        5.61,
-        0.22,
-        "NEXT STEPS · TIMELINE",
-        size=8.8,
-        color=TEAL,
-        bold=True,
-    )
-    rect(slide, 7.17, 2.22, 0.025, 3.98, fill=LINE)
+    round_rect(slide, 4.90, 1.10, 4.37, 3.88, fill=LIGHT, line=LINE, radius=0.05)
+    add_text(slide, 5.04, 1.22, 4.09, 0.14, "NEXT STEPS · TIMELINE", size=7.0, color=ORANGE, bold=True)
+    rect(slide, 5.105, 1.54, 0.018, 3.02, fill=LINE)
     timeline = [
         (
-            "NOW → 24 JAN 2027 · EXTENSION TO 31 JAN IF REGISTERED BY 24 JAN",
-            "Confirm registration/team/mentor; finalize this PS 01 abstract; obtain official dataset/schema; set up approved LLM access.",
+            "NOW → 24 JAN 2027 · EXT. 31 JAN IF REGISTERED BY 24 JAN",
+            "Confirm team/mentor; finalize this abstract; obtain official dataset/schema; set up approved LLM access.",
         ),
         (
             "JAN–FEB 2027 · PRE-BUILD",
-            "Implement source docs/follow-ups/versions/labels/comparable-case evidence; timeline + unusual-pattern signals; read-only sidecar with DB performance benchmark; live held-out LLM evaluation.",
+            "Implement source docs/follow-ups/versions/labels/peers; timeline + pattern signals; read-only sidecar DB benchmark; live held-out LLM eval.",
         ),
         (
             "15 FEB → 14 MAR 2027 · BUILD SPRINT",
-            "Ship all-case pre-lock reviewer UI with traceable evidence + uncertainty; use 3 scored attempts; record demo video; keep CI green.",
+            "Ship all-case pre-lock reviewer UI with traceable evidence + uncertainty; 3 scored attempts; demo video; CI green.",
         ),
         (
             "19–21 MAY 2027 · GRAND FINALE · HYDERABAD (TENTATIVE)",
-            "If selected in top 9–15: present CaseSentry to Novartis leadership.",
+            "If selected top 9–15: present CaseSentry to Novartis leadership.",
         ),
     ]
     for index, (date_text, description) in enumerate(timeline):
-        y = 1.98 + index * 1.13
-        add_shape(
-            slide,
-            MSO_SHAPE.OVAL,
-            7.07,
-            y + 0.07,
-            0.23,
-            0.23,
-            fill=TEAL,
-            line=PAPER,
-            line_w=2.0,
-        )
-        add_text(
-            slide,
-            7.5,
-            y,
-            4.98,
-            0.21,
-            date_text,
-            size=8.5,
-            color=TEAL,
-            bold=True,
-            line_spacing=0.98,
-        )
-        add_text(
-            slide,
-            7.5,
-            y + 0.25,
-            4.98,
-            0.62,
-            description,
-            size=10.3,
-            color=INK,
-            line_spacing=1.0,
-        )
+        y = 1.48 + index * 0.84
+        add_shape(slide, MSO_SHAPE.OVAL, 5.025, y + 0.04, 0.17, 0.17, fill=ORANGE, line=LIGHT, line_w=1.5)
+        add_text(slide, 5.26, y, 3.85, 0.14, date_text, size=6.1, color=ORANGE_DARK, bold=True, line_spacing=0.98)
+        add_text(slide, 5.26, y + 0.17, 3.85, 0.52, description, size=7.25, color=INK, line_spacing=1.0)
+
     add_text(
         slide,
-        7.5,
-        6.36,
-        4.98,
-        0.22,
+        5.26,
+        4.75,
+        3.85,
+        0.14,
         "Code & checks: github.com/overtough/casesentry",
-        size=8.2,
-        color=SLATE,
+        size=6.0,
+        color=MUTED,
         bold=True,
     )
 
     add_notes(
         slide,
-        "Official PS 01 briefing (slides shared 23 Dec 2026): ICSRs combine structured fields, narrative, source documents, follow-ups and version history; "
-        "today quality review runs after lock on a ~10% sample, and errors found lead to new versions. Any solution must apply to every case, surface issues while open, "
-        "show traceable evidence and uncertainty, keep qualified human judgment as decision-maker, and not reduce safety database speed, availability or response times. "
-        "Timeline from the NEST 3.0 page as accessed 22 Dec 2026: registration closes 24 Jan 2027; separate abstract per chosen problem statement; extension to 31 Jan for teams registered by 24 Jan; "
-        "Build sprint 15 Feb–14 Mar 2027; Grand Finale Hyderabad tentative 19–21 May 2027 (page also lists 19/20 May). Verify dates before submitting. Team and faculty mentor are not confirmed yet.",
+        "Official PS 01 briefing (23 Dec 2026): today's quality review is post-lock on a ~10% sample; any solution must apply to every case, surface issues while open, "
+        "show traceable evidence + uncertainty, keep qualified human judgment as decision-maker, and not reduce safety database speed, availability or response times. "
+        "Timeline from NEST 3.0 page accessed 22 Dec 2026: registration closes 24 Jan 2027; extension to 31 Jan for teams registered by 24 Jan; Build sprint 15 Feb–14 Mar 2027; "
+        "Grand Finale Hyderabad tentative 19–21 May 2027 (page also lists 19/20 May). Verify dates before submitting. "
+        "Team name 'CaseSentry' and leader Anurag Krishna Vennela are draft assumptions; update at registration. All numbers are synthetic/scripted only.",
     )
-    return slide
 
 
-def build_deck() -> Path:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-    prs.core_properties.title = "CaseSentry — NEST 3.0 PS 01 Abstract"
-    prs.core_properties.subject = "5-slide abstract: detect hidden quality issues in safety case data"
-    prs.core_properties.author = "CaseSentry team"
+def build_deck(template_path, output_path, team_name, team_leader, ps_number, ps_name):
+    prs = Presentation(template_path)
+    if len(prs.slides) != 7:
+        raise ValueError(f"Expected official template with 7 slides, got {len(prs.slides)}")
+    fill_title_slide(prs.slides[0], team_name, team_leader, ps_number, ps_name)
+    build_problem_slide(prs.slides[1])
+    build_approach_slide(prs.slides[2])
+    build_model_slide(prs.slides[3])
+    build_results_slide(prs.slides[4])
+    build_next_slide(prs.slides[5])
+    # Slide 7 is the template's THANK YOU slide; leave untouched.
+    prs.core_properties.title = f"NEST 3.0 PS {ps_number} Abstract — {team_name}"
+    prs.core_properties.subject = ps_name
+    prs.core_properties.author = team_leader
     prs.core_properties.comments = (
-        "Draft v0.2 aligned to official PS 01 briefing shared 23 Dec 2026; figures are synthetic/scripted only; "
-        "full dataset/schema pending NEST registration."
+        "Aligned to official PS 01 briefing (23 Dec 2026) and NEST 3.0 abstract template. "
+        "Figures are synthetic/scripted checks from 22 Dec 2026 only; no official-data, live-LLM or safety-DB performance claims."
     )
-    build_slide_1(prs)
-    build_slide_2(prs)
-    build_slide_3(prs)
-    build_slide_4(prs)
-    build_slide_5(prs)
-    prs.save(OUT_FILE)
-    return OUT_FILE
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(output_path)
+    return output_path
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--team-name", default="CaseSentry")
+    parser.add_argument("--team-leader", default="Anurag Krishna Vennela")
+    parser.add_argument("--ps-number", default="01")
+    parser.add_argument("--ps-name", default="Detect hidden quality issues in safety case data")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    if not args.template.exists():
+        raise SystemExit(f"Template not found: {args.template}")
+    output = build_deck(
+        args.template,
+        args.output,
+        args.team_name,
+        args.team_leader,
+        args.ps_number,
+        args.ps_name,
+    )
+    check = Presentation(output)
+    leftovers = [
+        shape.text_frame.text
+        for slide in check.slides
+        for shape in walk_shapes(slide.shapes)
+        if shape.has_text_frame and "[Placeholder]" in shape.text_frame.text
+    ]
+    if leftovers:
+        raise SystemExit(f"Unfilled placeholders remain: {leftovers}")
+    print(f"built {output} ({output.stat().st_size} bytes, {len(check.slides)} slides)")
 
 
 if __name__ == "__main__":
-    output = build_deck()
-    print(f"built {output} ({output.stat().st_size} bytes)")
+    main()

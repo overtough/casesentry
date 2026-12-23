@@ -2,6 +2,20 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- Official NEST 3.0 abstract-template deliverables: `deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pptx` (7 slides: title + five content slides + THANK YOU; 3,536,670 bytes) and `.pdf` (7 pages; 1,301,563 bytes). Preserves Novartis/H2S branding, logos, right gradient strip and thank-you slide; notes on all five content slides.
+- Title fields filled as draft assumptions: Team Name CaseSentry; Team Leader Anurag Krishna Vennela; Problem Statement No. 01; Problem Statement Name "Detect hidden quality issues in safety case data".
+- Content slides updated to official brief: problem/thesis (~10% post-lock baseline → every case pre-lock target); read-only hybrid approach; model choice/setup + evaluation protocol; synthetic/scripted results + rejection chart; hard constraints & next steps.
+
+### Changed
+- `scripts/build_abstract_deck.py` rewritten to read the user-provided official template (`--template`) and fill it, rather than building a custom deck; the template file itself is not committed.
+- Retired the old custom `deliverables/PS01_CaseSentry_5Slide_Abstract.*` deck; README/rules/memory updated to point to the official-template submission.
+
+### Notes
+- No runtime code/performance changes. All figures are synthetic fixtures/scripted replay verified 22 Dec 2026; no official-data, live-LLM or safety-DB performance claims. Team name/leader and faculty mentor remain draft assumptions pending registration confirmation.
+
 ## [0.4.2] - 2026-12-23
 
 ### Added

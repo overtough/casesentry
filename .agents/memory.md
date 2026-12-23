@@ -1,15 +1,16 @@
 # NEST 3.0 — CaseSentry Memory
 
-_Updated: 2026-12-23 · Turn 9_
+_Updated: 2026-12-23 · Turn 10_
 
 ## Goal
-Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: official-brief aligned; pre-registration prototype + abstract draft v0.2.
+Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with **CaseSentry**, an evidence-backed pre-finalisation QA copilot for pharmacovigilance safety cases. Current phase: official-brief + official-template aligned; pre-registration prototype + official-template abstract deck.
 
 ## Context
 - User strengths to reuse: Evidence Extraction (RAG + evidence reports), NeuraX (winner; evidence trails/confidence), DrDoS (leak-free evaluation), MemoryVerse (noisy retrieval), amalga1gam (ML ensembles), Ship Context (explainable verdicts).
 - PS 01 is primary; PS 04 is an optional hedge. **Official PS 01 briefing slides shared 23 Dec 2026** (distilled in `docs/ps01_brief.md`): today's quality review runs **after lock on ~10% of cases**; errors found lead to a new version, while most cases get no second reading against their source.
 - **Official MUSTs:** apply to **every case**; surface issues **while case is open**; show **traceable evidence + uncertainty**; keep **qualified human judgment as decision-maker**; **no reduction in safety database speed, availability or response times**. Evidence dimensions: structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions, comparable cases; issues = conflicting info, unusual patterns, inconsistencies.
 - Deadlines from NEST page: registration closes 24 Jan 2027; separate 5-slide abstract per chosen PS by 24 Jan (extension to 31 Jan for teams registered by 24 Jan); build sprint 15 Feb–14 Mar 2027.
+- Official abstract template provided by user: `~/Downloads/NEST3_AbstractSubmission_PS[number]_[TeamName].pptx` (7 slides = title + 5 content + thank-you; 10×5.625 in; Novartis/H2S logos, right gradient strip; read-only/not committed).
 
 ## Current State
 - NEST workspace is a git repo. Rules synthesized from NeuraX, ama1gam, Tangerine, q2-drdos, MemoryVerse, ACM and Evidence Extraction `.agents` rules.
@@ -21,15 +22,15 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - Semantic fixtures: `semantic_synthetic.py` (10 narrative-only hidden-contradiction cases; 10 gold findings) + scripted test-double provider with 8 adversarial invalid proposals; `semantic_eval.py` replay evaluation. Replay validates gates/grounding only, not live LLM accuracy.
 - Reviewer UI + JSON API (`web.py` + `static/index.html`): `make demo` at `http://127.0.0.1:8000`; case queue/filters, narrative evidence highlighting, findings accept/dismiss/reopen, audit log, review-report export. Runs semantic layer when configured; reports `semantic_review` + errors in export; in-memory synthetic demo state only.
 - **Official-brief gap:** current prototype covers structured fields + narrative deterministic/semantic checks only. It does NOT yet implement source documents, follow-ups, version history, label versions, comparable cases, timeline/unusual-pattern signals, or the safety-DB read-only sidecar performance benchmark.
-- PS 01 5-slide abstract **draft v0.2 (official-brief aligned)**: `deliverables/PS01_CaseSentry_5Slide_Abstract.pptx` (5 slides, 56,637 bytes) + `.pdf` (5 pages, 16:9, 1,036,243 bytes); generator `scripts/build_abstract_deck.py` (python-pptx) with speaker notes on all slides. Framing: ~10% post-lock baseline -> 100% pre-lock target; eight evidence dimensions; performance boundary; built-vs-pending gaps; roadmap. Team/faculty mentor placeholders remain.
-- DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.4.2` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`–`v0.4.2`.
-- Remote: `origin` → https://github.com/overtough/casesentry.git; `main` tracks `origin/main`; pushed through v0.4.1 (commit 903527f) with tags `v0.1.0`–`v0.4.1`; v0.4.2 release pushed after this update.
-- GitHub Actions CI verified green through v0.4.1: run https://github.com/overtough/casesentry/actions/runs/51135393987 (commit 903527f, completed success).
+- **Official-template abstract deck (draft):** `deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pptx` (7 slides, 3,536,670 bytes) + `.pdf` (7 pages, 1,301,563 bytes) — preserves Novartis/H2S branding/logos/right gradient strip/thank-you slide; title fields filled (Team Name CaseSentry, Team Leader Anurag Krishna Vennela, PS 01, Detect hidden quality issues in safety case data); notes on all 5 content slides. Generator `scripts/build_abstract_deck.py` fills the user-provided template via `--template`; old custom v0.2 deck retired/removed.
+- DevOps: `Makefile` (`make setup`, `test`, `eval` = core + semantic replay, `demo`, `check`, `ci`), `.githooks/pre-commit` -> `make check`, GitHub Actions `.github/workflows/ci.yml`, version `0.5.0` in `pyproject.toml` / `__init__.py`, `CHANGELOG.md`, tags `v0.1.0`–`v0.5.0`.
+- Remote: `origin` → https://github.com/overtough/casesentry.git; `main` tracks `origin/main`; pushed through v0.4.2 (commit 890078a) with tags `v0.1.0`–`v0.4.2`; v0.5.0 release pushed after this update.
+- GitHub Actions CI verified green through v0.4.2: run https://github.com/overtough/casesentry/actions/runs/51336694815 (commit 890078a, completed success).
 - Verified (2026-12-22):
   - `make check` -> 27 tests OK (7 engine + 7 web + 13 semantic); core eval 26 cases, 16 expected/predicted, TP 16, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only).
   - Semantic replay: 10 cases, 10 expected/predicted, TP 10, FP 0, FN 0, P/R/F1 1.0; 8 adversarial proposals rejected (2 invalid_target, duplicate_finding, invalid_severity, invalid_target_for_code, low_confidence, quote_not_in_narrative, unknown_code). **Scripted replay only.**
   - Default CLI smoke: `python3 -m casesentry.web --port 8765` -> `/api/cases` HTTP 200, 26 cases, 16 open, `semantic_enabled: false`; inline JS `node --check` OK.
-  - Abstract deck v0.2: PPTX slides=5, PDF pages=5, speaker notes present on all slides (590/538/532/780/845 chars); all 5 slides rendered via LibreOffice at 108 DPI and visually inspected after official-brief update (no overflow/overlap).
+  - Official-template abstract deck: PPTX slides=7, PDF pages=7, no `[Placeholder]` remains; title fields present; thank-you slide intact; slides 1 & 7 shape counts match template; notes on content slides 2–6 (470/459/504/577/738 chars); all 7 slides rendered at 108 DPI and visually inspected after filling (no overflow/overlap; branding preserved).
 
 ## Decisions
 - PS 01 primary; PS 04 optional hedge only if team bandwidth allows.
@@ -40,7 +41,8 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - GitHub repo About: "CaseSentry: catches hidden quality issues in pharmacovigilance safety cases with quote-grounded findings and human-in-the-loop review. NEST 3.0 PS 01." Topics: pharmacovigilance, drug-safety, safety-cases, clinical-trials, quality-assurance, evidence-grounding, llm, human-in-the-loop, python, hackathon, nest3.
 - **Every new build MUST be a commit** (code + tests + docs together); DevOps cycle plan -> change -> `make check` -> CHANGELOG/version -> commit -> tag -> CI. `main` stays green.
 - Reviewer UI is a zero-dependency stdlib server + single HTML file; in-memory demo state; synthetic data only.
-- Abstract deck v0.2 is explicitly a draft aligned to the 23 Dec 2026 official briefing: numbers remain synthetic/scripted from 22 Dec 2026 checks; no official-data, live-LLM or safety-DB performance claims; pending gaps are shown explicitly; team/faculty mentor placeholders stay until registration.
+- Official-template deck is explicitly a draft aligned to the 23 Dec 2026 briefing: figures remain synthetic/scripted from 22 Dec 2026 checks; no official-data, live-LLM or safety-DB performance claims; title fields filled as draft assumptions (Team Name "CaseSentry", Team Leader "Anurag Krishna Vennela") pending confirmation; team/faculty mentor details remain pending.
+- Abstract deliverables MUST be built from the official NEST 3.0 template (title + five content + thank-you), preserving Novartis/H2S branding and layout; template source is user-provided in Downloads and is not committed; generator reads it via `--template`.
 - Official-brief build order: all-case pre-lock coverage; read-only async sidecar without blocking safety-DB writes; traceable evidence + uncertainty across all 8 dimensions; qualified human decides; benchmark added latency/throughput/availability vs baseline.
 
 ## Next Steps
@@ -49,7 +51,7 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 3. Build official-brief extensions: ingest/retrieve source documents, follow-ups, version history, label versions and comparable cases; add timeline/version inconsistency + unusual-pattern signals with document/version/location evidence pointers.
 4. Design/benchmark read-only asynchronous sidecar against safety-DB baseline: added latency, throughput, availability; never block writes.
 5. Run live LLM semantic evaluation + official-data held-out defect benchmark: precision/recall/F1, citation/grounding accuracy, clean-case FP rate, reviewer time, rejection reasons; real report formats if required.
-6. Finalise abstract v0.2: fill team/faculty mentor names, confirm dates, add official-data/live results when available, proofread and submit before 24 Jan 2027 (extension 31 Jan for teams registered by 24 Jan); keep CI green and tags pushed on `origin`.
+6. Confirm team name/leader/faculty mentor; finalize official-template abstract with official-brief data/live results when available, confirm dates, proofread and submit before 24 Jan 2027 (extension 31 Jan for teams registered by 24 Jan); keep CI green and tags pushed on `origin`.
 
 ## Open Questions / Blockers
 - Full brief/data locked behind NEST registration (user/team action required).
@@ -57,3 +59,4 @@ Win **NEST 3.0 PS 01 — Detect hidden quality issues in safety case data** with
 - NEST team + faculty mentor for Build stage not confirmed.
 - Official dataset/schema/labels received only via briefing slides (not yet the full data package); certification/registration status unconfirmed.
 - No official-data, live-LLM or safety-DB performance measurements yet.
+- Title fields are draft assumptions: Team Name "CaseSentry", Team Leader "Anurag Krishna Vennela"; confirm official team name/members/leader (template source not committed).

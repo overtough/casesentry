@@ -2,7 +2,7 @@
 
 **Pre-finalisation QA copilot for pharmacovigilance safety cases.** CaseSentry catches hidden quality issues that standard safety-case checks miss, attaches evidence to every flag, and leaves correction decisions to a human reviewer.
 
-> Status: **aligned to the official NEST 3.0 PS 01 briefing (23 Dec 2026)** — local reviewer demo + optional LLM semantic layer + 5-slide abstract draft v0.2 on synthetic fixtures. Official dataset/schema and live evaluation still pending registration + credentials.
+> Status: **aligned to the official NEST 3.0 PS 01 briefing (23 Dec 2026) and official abstract template** — local reviewer demo + optional LLM semantic layer + filled official-template abstract on synthetic fixtures. Official dataset/schema, title-field confirmation and live evaluation pending registration + credentials.
 
 ## Official PS 01 brief alignment (23 Dec 2026)
 
@@ -26,11 +26,13 @@ Distilled brief: [docs/ps01_brief.md](docs/ps01_brief.md).
 - `casesentry/semantic.py` — optional LLM semantic review via any OpenAI-compatible `/chat/completions` endpoint: strict JSON proposals, exact narrative-quote re-grounding with offsets, structured field-path resolution, code/target/severity/confidence validation, dedupe, rejection audit and abstention. Configured only through environment variables; no key committed.
 - `casesentry/semantic_synthetic.py` + `casesentry/semantic_eval.py` — scripted replay benchmark: narrative-only contradictions plus adversarial invalid proposals; validates quote/path/confidence gates (not live model accuracy).
 
-## PS 01 5-slide abstract — draft v0.2 (official-brief aligned)
+## PS 01 abstract — official NEST 3.0 template
 
-- [PPTX](deliverables/PS01_CaseSentry_5Slide_Abstract.pptx) · [PDF](deliverables/PS01_CaseSentry_5Slide_Abstract.pdf) — five slides covering official-brief problem & thesis, read-only hybrid approach, model choice/setup & evaluation protocol, verified synthetic/scripted results & visualisation, and hard constraints/next steps. Speaker notes included.
-- [build_abstract_deck.py](scripts/build_abstract_deck.py) regenerates the deck with python-pptx.
-- Draft labels: official PS 01 briefing (23 Dec 2026) + synthetic fixtures/scripted replay only (verified 22 Dec 2026); built vs pending official-brief gaps are marked; team & faculty mentor details pending registration.
+- [PPTX](deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pptx) · [PDF](deliverables/NEST3_AbstractSubmission_PS01_CaseSentry.pdf) — filled official template: title slide + five content slides + THANK YOU slide. Preserves Novartis/H2S branding, right gradient strip, logos and thank-you slide. Speaker notes on the five content slides.
+- Content slides: Valid can still be wrong (problem/thesis); Every case, before lock (approach/methodology); Rules + evidence-grounded LLM (model choice/setup/evaluation); Results: core checks pass (synthetic/scripted only + rejection chart); Hard constraints & next steps.
+- Title fields filled as draft assumptions: **Team Name:** CaseSentry · **Team Leader Name:** Anurag Krishna Vennela · **Problem Statement No.:** 01 · **Problem Statement Name:** Detect hidden quality issues in safety case data. Confirm official team name/leader before submission.
+- [build_abstract_deck.py](scripts/build_abstract_deck.py) fills the official template provided by the user (`--template`, default `~/Downloads/NEST3_AbstractSubmission_PS[number]_[TeamName].pptx`) with python-pptx and writes the deliverable. The template file itself is user-provided and not committed.
+- Honest labels: figures are verified synthetic fixtures + scripted replay only (22 Dec 2026); no official-data, live-LLM or safety-DB performance claims; official-brief gaps and timeline remain marked.
 
 ## Run
 
@@ -42,7 +44,7 @@ make eval    # both evaluation summaries
 make demo    # local reviewer UI at http://127.0.0.1:8000
 ```
 
-The application and checks use only the Python standard library (Python 3.10+). The abstract generator additionally requires `python-pptx` (`scripts/build_abstract_deck.py`). Override the demo port with `python3 -m casesentry.web --port 8765`.
+The application and checks use only the Python standard library (Python 3.10+). The abstract generator additionally requires `python-pptx` and the official template file (`scripts/build_abstract_deck.py --template <path>`). Override the demo port with `python3 -m casesentry.web --port 8765`.
 
 Optional LLM semantic layer (OpenAI-compatible endpoint):
 
@@ -71,7 +73,7 @@ Rollback: `git revert <commit>` or checkout the previous release tag.
 2. Read-only, non-blocking sidecar design + benchmark against safety-database baseline (added latency, throughput, availability guardrails).
 3. Live LLM semantic evaluation with real credentials on replay/held-out semantic cases (not yet measured).
 4. Official-data held-out defect benchmark: precision/recall/F1, citation/grounding accuracy, clean-case false-positive rate, reviewer time; PDF/DOCX report export if required.
-5. Finalise the abstract with team/faculty mentor details, official-brief data/live results, and proofreading before submission.
+5. Finalise the official-template abstract: confirm team name/leader/faculty mentor, official-brief data/live results, dates, proofreading before submission.
 
 ## Rules & memory
 
