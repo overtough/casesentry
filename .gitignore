@@ -1,5 +1,6 @@
 .env
 .env.*
+.agents/
 .venv/
 __pycache__/
 *.py[cod]
