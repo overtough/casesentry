@@ -2,6 +2,18 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.4.2] - 2026-12-23
+
+### Added
+- `docs/ps01_brief.md` — distilled official NEST 3.0 PS 01 briefing (shared 23 Dec 2026) with CaseSentry implications and pending gaps.
+
+### Changed
+- Project rules/scope aligned to the official brief: ~10% post-lock quality-review baseline; every-case pre-lock target across structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions and comparable cases; traceable evidence + uncertainty; human decision-maker; no reduction in safety-database speed, availability or response times.
+- Abstract deck regenerated as draft v0.2: official framing, 100% pre-lock coverage target, eight evidence dimensions, performance boundary, built-vs-pending gaps, and pre-build roadmap. Speaker notes updated; team/faculty mentor placeholders remain.
+
+### Notes
+- No runtime code or performance changes. All figures remain synthetic fixtures/scripted replay verified 22 Dec 2026 — not official-data, live-LLM, or safety-DB performance results. Official dataset/schema, registration/team details and LLM credentials remain pending.
+
 ## [0.4.1] - 2026-12-22
 
 ### Added

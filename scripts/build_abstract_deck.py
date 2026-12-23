@@ -1,8 +1,9 @@
-"""Build the five-slide CaseSentry abstract deck for NEST 3.0 PS 01.
+"""Build the five-slide CaseSentry abstract deck for NEST 3.0 PS 01 (draft v0.2).
 
-Requires python-pptx. All numbers shown are from the verified local checks on
-2026-12-22; labels distinguish synthetic fixtures and scripted replay from
-live-LLM or real-world performance.
+Aligned to the official PS 01 briefing shared 2026-12-23. Requires python-pptx.
+All numbers shown are from verified local checks on 2026-12-22; labels
+distinguish synthetic fixtures and scripted replay from live-LLM, official-data
+or safety-database performance results.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ DARK_CARD_2 = RGBColor(0x17, 0x36, 0x54)
 DARK_LINE = RGBColor(0x2B, 0x4E, 0x6C)
 
 DEFAULT_FOOTER = (
-    "CaseSentry · NEST 3.0 · PS 01 · Draft abstract — public summary + synthetic fixtures only"
+    "CaseSentry · NEST 3.0 · PS 01 · Draft v0.2 — official briefing + synthetic fixtures only"
 )
 
 
@@ -216,7 +217,7 @@ def add_notes(slide, text):
     slide.notes_slide.notes_text_frame.text = text
 
 
-def add_footer(slide, left=None, right="DRAFT v0.1 · 22 DEC 2026"):
+def add_footer(slide, left=None, right="DRAFT v0.2 · 23 DEC 2026"):
     rect(slide, 0.55, 7.04, 12.23, 0.012, fill=LINE)
     add_text(
         slide,
@@ -290,11 +291,11 @@ def add_base_slide(prs, number, kicker, title, subtitle, *, footer_left=None, fo
         12.23,
         0.34,
         subtitle,
-        size=12.2,
+        size=12.0,
         color=SLATE,
         line_spacing=1.0,
     )
-    add_footer(slide, footer_left, footer_right or "DRAFT v0.1 · 22 DEC 2026")
+    add_footer(slide, footer_left, footer_right or "DRAFT v0.2 · 23 DEC 2026")
     return slide
 
 
@@ -303,9 +304,9 @@ def build_slide_1(prs):
         prs,
         1,
         "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  01 · PROBLEM & PRODUCT THESIS",
-        "CaseSentry: catch hidden safety-case issues before finalisation.",
-        "Pre-finalisation QA copilot for pharmacovigilance — every flag evidence-backed and confidence-scored, every correction left to a human reviewer.",
-        footer_left="Draft abstract · team & faculty mentor details to be completed at NEST registration",
+        "CaseSentry: every ICSR, reviewed before lock.",
+        "Today ~10% of cases get a quality review after lock. We surface conflicts, unusual patterns and inconsistencies for every case while it is open.",
+        footer_left="Draft v0.2 · aligned to 23 Dec 2026 official briefing · team & faculty mentor details pending registration",
     )
 
     # Left: problem framing
@@ -316,7 +317,7 @@ def build_slide_1(prs):
         1.81,
         5.6,
         0.26,
-        "THE GAP STANDARD CHECKS LEAVE OPEN",
+        "THE GAP IN TODAY'S PROCESS",
         size=9.5,
         color=TEAL,
         bold=True,
@@ -329,22 +330,22 @@ def build_slide_1(prs):
         2.05,
         [
             (
-                "Hidden contradictions — ",
-                "narrative and structured fields disagree on age, onset, outcome, seriousness or concomitant medicines while required fields look complete.",
+                "~10% sample, after lock — ",
+                "quality review runs only after a case is locked and submitted; sampled cases get corrected, while other cases are not re-read and errors remain.",
             ),
             (
-                "Late, manual discovery — ",
-                "issues surface in review or after finalisation, when correction is costly and the evidence trail is thin.",
+                "Valid can still be wrong — ",
+                "values pass completeness, format, date-sequence and business-rule checks yet conflict with the rest of the case.",
             ),
             (
-                "Noisy review — ",
-                "reviewers need fewer false alarms and the exact quote or field value behind every flag.",
+                "Evidence is fragmented — ",
+                "reviewers reconcile structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions and comparable cases under time pressure.",
             ),
         ],
-        size=11.5,
+        size=10.8,
         color=INK,
-        space_after=6.5,
-        line_spacing=0.99,
+        space_after=6.0,
+        line_spacing=1.0,
     )
     round_rect(slide, 0.82, 4.08, 5.6, 0.72, fill=TEAL_SOFT, line=None, radius=0.12)
     add_text(
@@ -364,7 +365,7 @@ def build_slide_1(prs):
         4.37,
         5.3,
         0.34,
-        "Every flag cited, scored for confidence, and left for a human to decide.",
+        "Every case before lock — evidence-backed, uncertainty-aware, human-decided.",
         size=10.8,
         color=NAVY,
         bold=True,
@@ -373,8 +374,8 @@ def build_slide_1(prs):
 
     # Left bottom: compact scale cards
     for x, number, label, sub in [
-        (0.55, "13", "deterministic rule codes", "completeness · dates · seriousness"),
-        (3.7, "4", "semantic issue families", "narrative ↔ structured only"),
+        (0.55, "100%", "case coverage target", "pre-lock review vs ~10% sample today"),
+        (3.7, "8", "evidence dimensions", "fields · narrative · docs · versions · peers"),
     ]:
         round_rect(slide, x, 5.4, 3.0, 1.46, fill=WHITE, line=LINE, radius=0.08)
         add_text(slide, x + 0.22, 5.52, 1.3, 0.5, number, size=26, color=TEAL, bold=True)
@@ -399,7 +400,7 @@ def build_slide_1(prs):
         1.84,
         3.6,
         0.22,
-        "ILLUSTRATIVE REVIEW FINDING · SYNTHETIC",
+        "ILLUSTRATIVE PRE-LOCK FINDING · SYNTHETIC",
         size=8.5,
         color=CYAN_LIGHT,
         bold=True,
@@ -581,9 +582,11 @@ def build_slide_1(prs):
 
     add_notes(
         slide,
-        "PS 01 public line: use AI to detect errors in safety case data standard checks miss. "
-        "The finding card is a synthetic illustration, not a real patient case. "
-        "Official full brief/data unlock after NEST registration; team and faculty mentor details are pending.",
+        "Official PS 01 core question (briefing 23 Dec 2026): identify and correct quality issues in ICSRs that pass standard checks "
+        "— conflicting information, unusual patterns and inconsistencies across case data, narratives, timelines, supporting documents, "
+        "label versions and comparable cases — before lock, for every case, without reducing safety database speed, availability or response times. "
+        "Today's baseline is ~10% post-lock sampling. The finding card is a synthetic illustration, not a real patient case. "
+        "Official dataset/schema and team/faculty mentor details remain pending registration.",
     )
     return slide
 
@@ -593,49 +596,49 @@ def build_slide_2(prs):
         prs,
         2,
         "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  02 · APPROACH & METHODOLOGY",
-        "Approach: hybrid QA with evidence on every flag.",
-        "Deterministic checks where rules suffice; a grounded LLM where meaning matters; a human reviewer stays in control.",
+        "Approach: read-only, hybrid QA on every case before lock.",
+        "Every case while open — deterministic checks where rules suffice, grounded LLM for meaning, human decides; the safety database is never blocked.",
     )
 
     steps = [
         (
             "01",
-            "Ingest & normalise",
+            "Ingest & version",
             [
-                "Structured fields + narrative + source documents.",
-                "Boundary validation turns malformed input into findings, never crashes.",
+                "Structured fields + narrative + source documents + follow-ups + version history.",
+                "Read-only snapshot; label versions & comparable cases staged alongside.",
             ],
         ),
         (
             "02",
-            "Deterministic QC",
+            "Deterministic + patterns",
             [
-                "13 stable rule codes: completeness, dates, age, seriousness, outcome.",
-                "Two conservative narrative cues with exact quote offsets.",
+                "13 rule codes now: completeness, dates, seriousness, outcome + timeline checks.",
+                "Unusual-pattern & comparable-case signals; no writes to the safety DB.",
             ],
         ),
         (
             "03",
             "Semantic review",
             [
-                "LLM proposes only narrative-vs-structured contradictions standard checks miss.",
-                "Schema + exact quote/path + confidence ≥ 0.70; otherwise abstain.",
+                "LLM proposes conflicts across narrative, docs, timelines, label versions & comparable cases.",
+                "Strict quote/path/version evidence + uncertainty; confidence ≥ 0.70; else abstain.",
             ],
         ),
         (
             "04",
-            "Human review & audit",
+            "Human review pre-lock",
             [
-                "Evidence-highlighted queue; accept, dismiss or reopen each finding.",
-                "Append-only action log + report export; no auto-correction.",
+                "Queue serves every case while open; evidence links to field, quote, document & version.",
+                "Accept, dismiss or reopen before lock; append-only audit; no auto-correction.",
             ],
         ),
     ]
     outputs = [
-        "OUTPUT · validated case model",
-        "OUTPUT · rule-coded findings",
-        "OUTPUT · grounded proposals",
-        "OUTPUT · reviewed case + audit",
+        "OUTPUT · versioned case snapshot",
+        "OUTPUT · rule + pattern findings",
+        "OUTPUT · evidence-grounded proposals",
+        "OUTPUT · pre-lock reviewed case",
     ]
     card_w = 2.9
     gap = 0.21
@@ -661,9 +664,9 @@ def build_slide_2(prs):
             card_w - 0.44,
             2.32,
             bullets,
-            size=10.8,
+            size=10.2,
             color=INK,
-            space_after=7.0,
+            space_after=6.5,
             line_spacing=1.0,
         )
         round_rect(
@@ -719,8 +722,8 @@ def build_slide_2(prs):
         5.74,
         5.55,
         0.92,
-        "No evidence, no flag. Every finding carries code, target, severity, confidence, plus either an exact narrative quote with offsets or a structured field path/value.",
-        size=11.0,
+        "No evidence, no flag. Every finding carries code, target, severity, confidence, plus a traceable reference — field path/value, exact quote with offsets, or source document/version/location — and explicit uncertainty.",
+        size=10.5,
         color=INK,
         line_spacing=1.02,
     )
@@ -731,7 +734,7 @@ def build_slide_2(prs):
         5.47,
         5.55,
         0.22,
-        "SAFETY BOUNDARY · NON-NEGOTIABLE",
+        "PERFORMANCE BOUNDARY · HARD GATE",
         size=8.8,
         color=AMBER,
         bold=True,
@@ -742,16 +745,18 @@ def build_slide_2(prs):
         5.74,
         5.55,
         0.92,
-        "Decision support only. LLM proposals are untrusted until validated; rejected proposals stay audited; every correction is explicitly accepted or dismissed by a human reviewer.",
-        size=11.0,
+        "Read-only sidecar, asynchronous and incremental; never block safety-database writes or reduce availability/response times. Benchmark added latency and throughput against baseline.",
+        size=10.5,
         color=INK,
         line_spacing=1.02,
     )
 
     add_notes(
         slide,
-        "Approach drawn from the built CaseSentry modules: deterministic engine.py, optional semantic.py, "
-        "and the reviewer UI/API. Evidence contract and safety boundary are implemented rules, not slide-only promises.",
+        "Approach combines the built deterministic engine.py, optional semantic.py and reviewer UI/API with the official PS 01 briefing requirements. "
+        "Current prototype covers structured fields and narrative; source documents, follow-ups, version history, label versions, comparable cases, "
+        "timeline/unusual-pattern signals and the read-only sidecar performance benchmark are the next build slices. "
+        "Evidence contract: no flag without a traceable reference; performance boundary: no reduction in safety database speed, availability or response times.",
     )
     return slide
 
@@ -761,8 +766,8 @@ def build_slide_3(prs):
         prs,
         3,
         "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  03 · MODEL CHOICE, SETUP & EVALUATION",
-        "Model choice: deterministic first; LLM only for meaning.",
-        "Training-free MVP: zero-shot structured prompting plus strict validators. No fine-tuning until official labelled data justifies it.",
+        "Model choice: rules + evidence-grounded LLM.",
+        "Training-free MVP: provider-agnostic LLM + retrieval over case evidence, labels & comparable cases; strict validation and abstention.",
     )
 
     # Left top
@@ -786,21 +791,21 @@ def build_slide_3(prs):
         1.92,
         [
             (
-                "Rules layer — ",
-                "pure Python stdlib; 13 stable codes; deterministic and reproducible; no model training.",
+                "Rules & signals — ",
+                "pure Python stdlib; 13 rule codes now; timeline, version and unusual-pattern checks extend after official data.",
             ),
             (
                 "LLM layer — ",
                 "any OpenAI-compatible chat model at temperature 0 with JSON object output; provider behind one env-configured interface.",
             ),
             (
-                "Role limit — ",
-                "semantic mismatch specialist only; not a clinical judge; never edits the case.",
+                "Evidence retrieval — ",
+                "source documents, follow-ups, version history, label versions and comparable cases supply grounded context; no gold labels in prompt.",
             ),
         ],
-        size=10.9,
+        size=10.5,
         color=INK,
-        space_after=6.0,
+        space_after=5.8,
         line_spacing=1.0,
     )
 
@@ -830,16 +835,16 @@ def build_slide_3(prs):
             ),
             (
                 "Validation gate — ",
-                "code/target/severity, confidence, resolvable field path, exact verbatim quote + offsets, dedupe; invalid proposals rejected and audited.",
+                "code/target/severity, confidence, resolvable field/document/version reference, exact verbatim quote + offsets, dedupe; invalid proposals rejected and audited.",
             ),
             (
                 "Evaluate — ",
-                "per-category precision/recall/F1, quote-grounding accuracy, clean-case false-positive rate, rejection reasons; split by case and template to avoid leakage.",
+                "per-category P/R/F1, citation accuracy, clean-case false-positive rate, rejection reasons, reviewer time; leak-free split by case/template. Benchmark added DB latency/throughput.",
             ),
         ],
-        size=10.7,
+        size=10.1,
         color=INK,
-        space_after=5.5,
+        space_after=4.8,
         line_spacing=1.0,
     )
 
@@ -862,8 +867,8 @@ def build_slide_3(prs):
         2.12,
         5.48,
         0.64,
-        "Input: structured case JSON + verbatim narrative. No gold labels. Narrative is treated as data, never as instructions.",
-        size=10.2,
+        "Input: structured case + verbatim narrative + source docs + follow-ups + version history + label & comparable-case context. All case text is data, never instructions.",
+        size=9.9,
         color=RGBColor(0xD6, 0xE4, 0xF4),
         line_spacing=1.03,
     )
@@ -901,7 +906,7 @@ def build_slide_3(prs):
         4.58,
         5.48,
         0.2,
-        "ALLOWED SEMANTIC FAMILIES",
+        "BUILT SEMANTIC FAMILIES · 4",
         size=8.4,
         color=CYAN_LIGHT,
         bold=True,
@@ -913,7 +918,7 @@ def build_slide_3(prs):
         ("SEMANTIC_SERIOUSNESS_MISMATCH", "seriousness not reflected"),
     ]
     for index, (code, description) in enumerate(families):
-        row_y = 4.84 + index * 0.31
+        row_y = 4.84 + index * 0.29
         rect(slide, 7.07, row_y + 0.07, 0.07, 0.07, fill=TEAL_BRIGHT)
         add_text(
             slide,
@@ -922,10 +927,21 @@ def build_slide_3(prs):
             5.24,
             0.22,
             f"{code}  ·  {description}",
-            size=9.0,
+            size=8.8,
             color=RGBColor(0xE2, 0xE8, 0xF0),
             font=MONO,
         )
+    add_text(
+        slide,
+        7.04,
+        5.98,
+        5.48,
+        0.18,
+        "NEXT · doc/version conflicts · timelines · label-expectedness · peer patterns",
+        size=7.4,
+        color=CYAN_LIGHT,
+        bold=True,
+    )
     round_rect(slide, 7.04, 6.22, 5.48, 0.36, fill=DARK_CARD_2, line=DARK_LINE, radius=0.2)
     add_text(
         slide,
@@ -942,8 +958,9 @@ def build_slide_3(prs):
     add_notes(
         slide,
         "Model setup is provider-agnostic: any OpenAI-compatible /chat/completions endpoint can be set via env. "
-        "Temperature 0 and JSON object output. The semantic layer is validation-heavy; no fine-tuning is claimed. "
-        "Confidence threshold is 0.70 in the current implementation, max 12 findings, exact quote/path validation.",
+        "Temperature 0 and JSON object output. No fine-tuning is claimed; confidence threshold is 0.70, max 12 findings, exact quote/path validation. "
+        "Current implementation covers structured fields + narrative semantic contradictions; source docs, follow-ups, version history, "
+        "label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar performance benchmark are next build slices from the official brief.",
     )
     return slide
 
@@ -953,9 +970,9 @@ def build_slide_4(prs):
         prs,
         4,
         "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  04 · RESULTS & VISUALISATIONS",
-        "Results so far: validation and grounding work end-to-end.",
-        "Automated checks passed on 22 Dec 2026 — synthetic fixtures and scripted replay only.",
-        footer_left="Source: make check on 22 Dec 2026 · 27 tests OK · core synthetic eval 16/16 · semantic replay 10/10 with 8/8 bad proposals rejected · synthetic + scripted only",
+        "Results so far: core validation works end-to-end.",
+        "Verified 22 Dec 2026 — synthetic + scripted replay only; no official-data, live-LLM or safety-DB performance claims.",
+        footer_left="Verified 22 Dec 2026 via make check: 27/27 tests OK · core synthetic eval 16/16 · semantic replay 10/10, 8/8 bad rejected · synthetic + scripted only",
     )
 
     # Prominent honesty banner
@@ -966,7 +983,7 @@ def build_slide_4(prs):
         1.575,
         11.89,
         0.22,
-        "SYNTHETIC + SCRIPTED REPLAY ONLY — THESE NUMBERS ARE NOT LIVE-LLM OR REAL-WORLD ACCURACY",
+        "SYNTHETIC + SCRIPTED REPLAY ONLY — NOT OFFICIAL-DATA, LIVE-LLM, OR SAFETY-DB PERFORMANCE RESULTS",
         size=9.0,
         color=AMBER,
         bold=True,
@@ -1069,13 +1086,13 @@ def build_slide_4(prs):
                 "queue/API accept, dismiss and reopen, audit log, report export, inline JS syntax.",
             ),
             (
-                "Still unknown — ",
-                "live-LLM accuracy, real-world false-alarm rate and clinical validity; these need credentials + official brief data.",
+                "Official-brief gaps — ",
+                "source docs, versions, labels, comparable cases, timeline/pattern signals and safety-DB performance overhead are not yet built or measured.",
             ),
         ],
-        size=10.2,
+        size=9.9,
         color=INK,
-        space_after=4.5,
+        space_after=4.0,
         line_spacing=0.98,
     )
 
@@ -1142,10 +1159,12 @@ def build_slide_4(prs):
 
     add_notes(
         slide,
-        "Verified commands on 2026-12-22: make check -> 27 tests OK; casesentry.evaluate -> 26 cases, "
+        "Verified commands on 2026-12-22, before the official PS 01 briefing: make check -> 27 tests OK; casesentry.evaluate -> 26 cases, "
         "expected 16, predicted 16, TP 16, FP 0, FN 0, precision/recall/F1 1.0 (synthetic fixtures only); "
         "casesentry.semantic_eval -> 10 cases, expected 10, predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, "
         "rejected_total 8 with reasons shown in the bar chart; scripted replay only, not live model detection accuracy. "
+        "Official briefing (23 Dec 2026) adds source documents, follow-ups, version history, label versions, comparable cases, "
+        "timeline/unusual-pattern signals and the no-safety-DB-slowdown constraint; these are not yet implemented/measured. "
         "Default CLI smoke: /api/cases HTTP 200, semantic_enabled false without env credentials; inline JS node --check OK.",
     )
     return slide
@@ -1156,8 +1175,8 @@ def build_slide_5(prs):
         prs,
         5,
         "NEST 3.0  ·  PS 01  ·  CASE SENTRY  ·  05 · CHALLENGES, GUARDRAILS & NEXT STEPS",
-        "Challenges, guardrails and the road to Build.",
-        "We know what is unproven — and exactly which experiments close each gap.",
+        "Official brief, hard constraints and the road to Build.",
+        "From ~10% sampled after lock to every-case pre-lock review — without slowing the safety database.",
     )
 
     # Left: challenges
@@ -1181,33 +1200,33 @@ def build_slide_5(prs):
         3.75,
         [
             (
-                "Brief & schema locked — ",
-                "taxonomy and fixtures are explicit assumptions until registration; align all three to official PS 01 data.",
+                "All-case coverage at DB speed — ",
+                "read-only, asynchronous and incremental sidecar; never block writes; benchmark added latency, throughput and availability against baseline.",
             ),
             (
-                "Hallucinated flags — ",
-                "exact quote + offsets, resolvable path, confidence ≥ 0.70, rejection audit; abstain when unsure.",
+                "Evidence fragmentation — ",
+                "reconcile fields, narrative, timelines, source docs, follow-ups, version history, label versions and comparable cases with traceable references.",
             ),
             (
-                "False alarms on clean cases — ",
-                "measure clean-case FP rate separately; narrative cues are verification prompts; human accepts or dismisses.",
+                "Hallucinations & false alarms — ",
+                "exact field/quote/document/version references, confidence ≥ 0.70, rejection audit, abstain when unsure; clean-case FP measured separately.",
             ),
             (
-                "Sensitive data & safety — ",
-                "synthetic fixtures only now; keys only in env; no auto-correction, no auto-submission; decision support.",
+                "Human judgment & safety — ",
+                "qualified reviewer accepts, edits or dismisses every finding; no auto-correction, no auto-lock; decision support only.",
             ),
             (
-                "Scripted replay ≠ live model — ",
-                "run the live held-out semantic benchmark as soon as credentials and official data are available.",
+                "Still unproven — ",
+                "live-LLM accuracy, source-doc/version/label/comparable-case coverage, clean-case FP and DB performance overhead require official data + credentials.",
             ),
             (
                 "Out of scope — ",
                 "eDMS/QMS replacement and regulatory submission; we build the review layer, not a new system of record.",
             ),
         ],
-        size=10.5,
+        size=10.0,
         color=INK,
-        space_after=6.0,
+        space_after=5.0,
         line_spacing=1.0,
     )
     round_rect(slide, 0.77, 5.88, 5.51, 0.68, fill=TEAL_SOFT, line=None, radius=0.12)
@@ -1228,8 +1247,8 @@ def build_slide_5(prs):
         6.18,
         5.19,
         0.24,
-        "Every flag cited, scored, and human-reviewed. No auto-correct.",
-        size=9.8,
+        "Every case before lock. Traceable evidence. Human decides. No DB slowdown.",
+        size=9.2,
         color=NAVY,
         bold=True,
     )
@@ -1251,15 +1270,15 @@ def build_slide_5(prs):
     timeline = [
         (
             "NOW → 24 JAN 2027 · EXTENSION TO 31 JAN IF REGISTERED BY 24 JAN",
-            "Register with faculty mentor; submit this PS 01 abstract; unlock official brief + data.",
+            "Confirm registration/team/mentor; finalize this PS 01 abstract; obtain official dataset/schema; set up approved LLM access.",
         ),
         (
-            "AFTER BRIEF UNLOCK · JAN–FEB 2027",
-            "Align schema/taxonomy; connect approved LLM; run live held-out semantic benchmark; calibrate threshold and clean-case FP rate.",
+            "JAN–FEB 2027 · PRE-BUILD",
+            "Implement source docs/follow-ups/versions/labels/comparable-case evidence; timeline + unusual-pattern signals; read-only sidecar with DB performance benchmark; live held-out LLM evaluation.",
         ),
         (
             "15 FEB → 14 MAR 2027 · BUILD SPRINT",
-            "Ship reviewer UI + audit/report; use 3 scored attempts to refine; record demo video; keep CI green.",
+            "Ship all-case pre-lock reviewer UI with traceable evidence + uncertainty; use 3 scored attempts; record demo video; keep CI green.",
         ),
         (
             "19–21 MAY 2027 · GRAND FINALE · HYDERABAD (TENTATIVE)",
@@ -1316,10 +1335,11 @@ def build_slide_5(prs):
 
     add_notes(
         slide,
-        "Timeline from the NEST 3.0 page as accessed 22 Dec 2026: registration closes 24 Jan 2027; "
-        "separate abstract per chosen problem statement; extension to 31 Jan for teams registered by 24 Jan; "
-        "Build sprint 15 Feb–14 Mar 2027; Grand Finale Hyderabad tentative 19–21 May 2027 (page also lists 19/20 May). Verify dates before submitting. "
-        "Team and faculty mentor are not confirmed yet.",
+        "Official PS 01 briefing (slides shared 23 Dec 2026): ICSRs combine structured fields, narrative, source documents, follow-ups and version history; "
+        "today quality review runs after lock on a ~10% sample, and errors found lead to new versions. Any solution must apply to every case, surface issues while open, "
+        "show traceable evidence and uncertainty, keep qualified human judgment as decision-maker, and not reduce safety database speed, availability or response times. "
+        "Timeline from the NEST 3.0 page as accessed 22 Dec 2026: registration closes 24 Jan 2027; separate abstract per chosen problem statement; extension to 31 Jan for teams registered by 24 Jan; "
+        "Build sprint 15 Feb–14 Mar 2027; Grand Finale Hyderabad tentative 19–21 May 2027 (page also lists 19/20 May). Verify dates before submitting. Team and faculty mentor are not confirmed yet.",
     )
     return slide
 
@@ -1333,7 +1353,8 @@ def build_deck() -> Path:
     prs.core_properties.subject = "5-slide abstract: detect hidden quality issues in safety case data"
     prs.core_properties.author = "CaseSentry team"
     prs.core_properties.comments = (
-        "Draft from public PS 01 summary + synthetic fixtures only; full brief/data pending NEST registration."
+        "Draft v0.2 aligned to official PS 01 briefing shared 23 Dec 2026; figures are synthetic/scripted only; "
+        "full dataset/schema pending NEST registration."
     )
     build_slide_1(prs)
     build_slide_2(prs)

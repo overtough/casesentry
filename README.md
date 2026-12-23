@@ -2,7 +2,16 @@
 
 **Pre-finalisation QA copilot for pharmacovigilance safety cases.** CaseSentry catches hidden quality issues that standard safety-case checks miss, attaches evidence to every flag, and leaves correction decisions to a human reviewer.
 
-> Status: local reviewer demo + optional LLM semantic layer + 5-slide PS 01 abstract draft on synthetic fixtures. Full brief/data unlock after team registration with NEST 3.0.
+> Status: **aligned to the official NEST 3.0 PS 01 briefing (23 Dec 2026)** — local reviewer demo + optional LLM semantic layer + 5-slide abstract draft v0.2 on synthetic fixtures. Official dataset/schema and live evaluation still pending registration + credentials.
+
+## Official PS 01 brief alignment (23 Dec 2026)
+
+Distilled brief: [docs/ps01_brief.md](docs/ps01_brief.md).
+
+- **Today's baseline:** quality review runs after lock/submission on **~10% of cases**; found errors lead to a new version; most cases get no second reading against their source.
+- **PS 01 asks for:** every-case, pre-lock identification of conflicts, unusual patterns and inconsistencies across structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions and comparable cases.
+- **Hard requirements:** traceable evidence + uncertainty; qualified human reviewer stays the decision-maker; **no reduction in safety database speed, availability or response times**.
+- **Current prototype covers:** structured fields + narrative deterministic/semantic checks with quote/path validation, reviewer accept/dismiss/reopen and audit/export. **Next build slices:** source docs, follow-ups, version history, label versions, comparable cases, timeline/unusual-pattern signals, and a read-only sidecar performance benchmark against the safety-DB baseline.
 
 ## What exists now
 
@@ -17,11 +26,11 @@
 - `casesentry/semantic.py` — optional LLM semantic review via any OpenAI-compatible `/chat/completions` endpoint: strict JSON proposals, exact narrative-quote re-grounding with offsets, structured field-path resolution, code/target/severity/confidence validation, dedupe, rejection audit and abstention. Configured only through environment variables; no key committed.
 - `casesentry/semantic_synthetic.py` + `casesentry/semantic_eval.py` — scripted replay benchmark: narrative-only contradictions plus adversarial invalid proposals; validates quote/path/confidence gates (not live model accuracy).
 
-## PS 01 5-slide abstract — draft v0.1
+## PS 01 5-slide abstract — draft v0.2 (official-brief aligned)
 
-- [PPTX](deliverables/PS01_CaseSentry_5Slide_Abstract.pptx) · [PDF](deliverables/PS01_CaseSentry_5Slide_Abstract.pdf) — five slides covering problem & thesis, approach & methodology, model choice/setup & evaluation protocol, verified synthetic/scripted results & visualisation, and challenges/next steps. Speaker notes are included.
+- [PPTX](deliverables/PS01_CaseSentry_5Slide_Abstract.pptx) · [PDF](deliverables/PS01_CaseSentry_5Slide_Abstract.pdf) — five slides covering official-brief problem & thesis, read-only hybrid approach, model choice/setup & evaluation protocol, verified synthetic/scripted results & visualisation, and hard constraints/next steps. Speaker notes included.
 - [build_abstract_deck.py](scripts/build_abstract_deck.py) regenerates the deck with python-pptx.
-- Draft labels: public PS 01 summary + synthetic fixtures/scripted replay only; team & faculty mentor details and official brief/data pending registration.
+- Draft labels: official PS 01 briefing (23 Dec 2026) + synthetic fixtures/scripted replay only (verified 22 Dec 2026); built vs pending official-brief gaps are marked; team & faculty mentor details pending registration.
 
 ## Run
 
@@ -58,9 +67,11 @@ Rollback: `git revert <commit>` or checkout the previous release tag.
 
 ## Planned slices
 
-1. Live LLM semantic evaluation with real credentials on the replay fixtures and held-out semantic cases (not yet measured).
-2. Real evaluation after the full brief unlocks: held-out defect benchmark, citation accuracy and clean-case false-positive rate, plus PDF/DOCX report export if required.
-3. Finalise the abstract with team/faculty mentor details, official brief alignment, any live semantic results, and proofreading before submission.
+1. Official-brief coverage: ingest/retrieve source documents, follow-ups, version history, label versions and comparable cases; add timeline/version inconsistency and unusual-pattern signals with document/version/location evidence pointers.
+2. Read-only, non-blocking sidecar design + benchmark against safety-database baseline (added latency, throughput, availability guardrails).
+3. Live LLM semantic evaluation with real credentials on replay/held-out semantic cases (not yet measured).
+4. Official-data held-out defect benchmark: precision/recall/F1, citation/grounding accuracy, clean-case false-positive rate, reviewer time; PDF/DOCX report export if required.
+5. Finalise the abstract with team/faculty mentor details, official-brief data/live results, and proofreading before submission.
 
 ## Rules & memory
 

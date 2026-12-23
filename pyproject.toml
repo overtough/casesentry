@@ -1,6 +1,6 @@
 [project]
 name = "casesentry"
-version = "0.4.1"
+version = "0.4.2"
 description = "Evidence-backed pre-finalisation QA copilot for safety cases"
 requires-python = ">=3.10"
 dependencies = []

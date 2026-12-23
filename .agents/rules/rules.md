@@ -29,18 +29,20 @@ Every build follows the same path, no shortcuts:
 
 Rollback with `git revert <commit>` or the previous release tag; never rewrite shared history. If a build fails its check, fix it or revert before making the next build commit.
 
-## Product & Scope
+## Official PS 01 Scope & Constraints
 
-- Public PS line: *Use AI to detect errors in safety case data that standard checks miss.*
-- Full brief, data and resources are locked until team registration. Mark every assumption as an assumption; update scope when the brief unlocks.
-- Decision support only: **never auto-correct or auto-submit** a case. A human reviewer accepts, edits or dismisses every finding.
-- Build the smallest end-to-end slice that demonstrates value: ingest -> review -> evidence-backed findings -> human action -> audit/report.
-- Do not build a full eDMS, QMS or regulatory submission system.
+- **Core question (PS 01 briefing, 23 Dec 2026):** how can quality issues in ICSRs that pass standard validation checks — conflicting information, unusual patterns and inconsistencies across case data, narratives, timelines, supporting documents, label versions and comparable cases — be identified and corrected **before the case is locked, for every case, without reducing safety database speed, availability or response times**?
+- **Today:** quality review follows lock/submission on ~10% of cases; a found error leads to a new version; most cases get no second reading against their source.
+- **Any solution MUST:** apply to **every case**; surface issues while the case is open; show **traceable evidence and uncertainty**; keep qualified human judgment as the decision-maker; **not reduce safety database speed, availability or response times**.
+- **Evidence dimensions:** structured fields, narrative, timelines, supporting documents, follow-ups, version history, label versions, comparable cases; issues include conflicts, unusual patterns and inconsistencies.
+- Official dataset/schema/labels are still pending after registration. Distinguish implemented capabilities from planned brief-alignment gaps; mark assumptions.
+- Decision support only: **never auto-correct, auto-lock or auto-submit**; a reviewer accepts, edits or dismisses every finding.
+- Do not build a full eDMS/QMS/regulatory submission system; build the review layer as a read-only, non-blocking sidecar.
 
 ## Evidence & Safety Rules
 
 - Every finding MUST carry: `code`, `target`, `severity`, `category`, `message`, `confidence`, and non-empty `evidence`.
-- Evidence is either a structured field path/value or an exact narrative quote with character offsets. No flag without evidence.
+- Evidence must point to a structured field path/value, an exact narrative quote with character offsets, or (for future document/version layers) exact source document + version + location. No flag without evidence.
 - Narrative heuristics are verification cues at lower confidence; do not present them as facts. Prefer abstention over guessing.
 - LLM proposals MUST pass `semantic.py` validation: exact narrative quote with offsets, resolvable target, allowed code/severity, confidence at or above threshold. Rejected proposals stay in the rejection audit and never appear as findings.
 - Use synthetic data only in this repo. No real patient data, PII, credentials or private company data. `.env` is gitignored.
@@ -52,6 +54,7 @@ Rollback with `git revert <commit>` or the previous release tag; never rewrite s
 - Human-readable, descriptive names. Validate external inputs at boundaries; malformed cases should produce findings, never crashes.
 - Keep rules deterministic, isolated and named by stable codes. A new rule needs at least one positive test, one clean/negative case, and an entry in the synthetic fixture set.
 - Update `README.md` when run commands or capabilities change. Keep docs short and honest.
+- Performance guardrail: read-only sidecar, async/incremental where possible, no blocking writes to the safety database; benchmark added latency, throughput and availability against baseline for any new check or retrieval path.
 - Docs format: keep rules and memory as concise Markdown in `.agents/` (`rules/rules.md`, `memory.md`). `README.md` is human onboarding only; YAML is limited to small machine-readable frontmatter/config, never prose.
 - Scope lock: touch only files under this NEST repo; never modify other projects or their `.agents/` files.
 
