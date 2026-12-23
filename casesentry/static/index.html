@@ -270,10 +270,13 @@
     function renderFinding(finding) {
       const decision = finding.decision || 'open';
       const evidenceHtml = (finding.evidence || []).map((evidence) => {
+        const reference = evidence.document_id
+          ? ` · doc ${escapeHtml(evidence.document_id)}${evidence.version !== null && evidence.version !== undefined ? ` v${escapeHtml(evidence.version)}` : ''}${evidence.location ? ` @ ${escapeHtml(evidence.location)}` : ''}`
+          : '';
         if (evidence.quote !== null && evidence.quote !== undefined) {
-          return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> [${escapeHtml(evidence.start)}–${escapeHtml(evidence.end)}]: “${escapeHtml(evidence.quote)}”</div>`;
+          return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> [${escapeHtml(evidence.start)}–${escapeHtml(evidence.end)}]: “${escapeHtml(evidence.quote)}”${reference}</div>`;
         }
-        return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> = <span class="mono">${escapeHtml(formatValue(evidence.value))}</span></div>`;
+        return `<div class="evidence-item"><span class="mono">${escapeHtml(evidence.path)}</span> = <span class="mono">${escapeHtml(formatValue(evidence.value))}</span>${reference}</div>`;
       }).join('');
       const actions = decision === 'open'
         ? '<button class="btn primary" data-action="accepted">Accept</button><button class="btn ghost" data-action="dismissed">Dismiss</button>'

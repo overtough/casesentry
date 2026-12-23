@@ -34,6 +34,9 @@ class Evidence:
     quote: str | None = None
     start: int | None = None
     end: int | None = None
+    document_id: str | None = None
+    version: int | None = None
+    location: str | None = None
 
 
 @dataclass(frozen=True)
@@ -91,6 +94,10 @@ def _first_unnegated(pattern: re.Pattern[str], text: str) -> re.Match[str] | Non
             continue
         return match
     return None
+
+
+def _version_number(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
 def review_case(case: dict[str, Any]) -> list[Finding]:
@@ -381,6 +388,179 @@ def review_case(case: dict[str, Any]) -> list[Finding]:
                     ),
                 ),
             )
+
+    # Versioned source documents and follow-ups: optional case sections.
+    documents = _as_list(case.get("documents"))
+    parsed_documents: list[tuple[int, str, int, str | None, date | None]] = []
+    latest_by_document: dict[str, tuple[int, int]] = {}
+    for index, raw_document in enumerate(documents):
+        document = _as_dict(raw_document)
+        document_id = _text(document.get("document_id"))
+        version = _version_number(document.get("version"))
+        if not document_id or version is None:
+            continue
+        raw_received = document.get("received_date")
+        received = _parse_date(raw_received)
+        parsed_documents.append((index, document_id, version, raw_received, received))
+        if document_id not in latest_by_document or version > latest_by_document[document_id][1]:
+            latest_by_document[document_id] = (index, version)
+
+    latest_indices = sorted(index for index, _ in latest_by_document.values())
+    for index in latest_indices:
+        document = _as_dict(documents[index])
+        document_id = _text(document.get("document_id"))
+        version = _version_number(document.get("version"))
+        text = document.get("text")
+        if not isinstance(text, str) or version is None:
+            continue
+        if not hospitalization_recorded:
+            hospitalization_match = _first_unnegated(_HOSPITALIZATION_CUE, text)
+            if hospitalization_match:
+                add(
+                    "DOCUMENT_HOSPITALIZATION_UNRECORDED",
+                    f"documents[{index}].text",
+                    "major",
+                    "document_structured_mismatch",
+                    f"Supporting document {document_id} v{version} mentions hospitalization, but no structured event records hospitalization as a seriousness criterion — verify.",
+                    0.6,
+                    (
+                        Evidence(
+                            path=f"documents[{index}].text",
+                            quote=hospitalization_match.group(0),
+                            start=hospitalization_match.start(),
+                            end=hospitalization_match.end(),
+                            document_id=document_id,
+                            version=version,
+                            location="text",
+                        ),
+                    ),
+                )
+        if not death_recorded:
+            death_match = _first_unnegated(_DEATH_CUE, text)
+            if death_match:
+                add(
+                    "DOCUMENT_DEATH_UNRECORDED",
+                    f"documents[{index}].text",
+                    "critical",
+                    "document_structured_mismatch",
+                    f"Supporting document {document_id} v{version} mentions death, but no structured event records a fatal outcome or death criterion — verify.",
+                    0.6,
+                    (
+                        Evidence(
+                            path=f"documents[{index}].text",
+                            quote=death_match.group(0),
+                            start=death_match.start(),
+                            end=death_match.end(),
+                            document_id=document_id,
+                            version=version,
+                            location="text",
+                        ),
+                    ),
+                )
+
+    documents_by_id: dict[str, list[tuple[int, int, date, str]]] = {}
+    for index, document_id, version, raw_received, received in parsed_documents:
+        if received is not None and raw_received is not None:
+            documents_by_id.setdefault(document_id, []).append(
+                (version, index, received, raw_received)
+            )
+    for document_id, rows in sorted(documents_by_id.items()):
+        rows.sort(key=lambda row: (row[0], row[1]))
+        for older, newer in zip(rows, rows[1:]):
+            older_version, older_index, older_date, older_raw = older
+            newer_version, newer_index, newer_date, newer_raw = newer
+            if newer_version > older_version and newer_date < older_date:
+                add(
+                    "DOCUMENT_VERSION_ORDER",
+                    f"documents[{newer_index}]",
+                    "major",
+                    "temporal_consistency",
+                    f"Document {document_id}: version {newer_version} is received before version {older_version}.",
+                    1.0,
+                    (
+                        Evidence(
+                            path=f"documents[{older_index}].version",
+                            value=older_version,
+                            document_id=document_id,
+                            version=older_version,
+                            location="version",
+                        ),
+                        Evidence(
+                            path=f"documents[{older_index}].received_date",
+                            value=older_raw,
+                            document_id=document_id,
+                            version=older_version,
+                            location="received_date",
+                        ),
+                        Evidence(
+                            path=f"documents[{newer_index}].version",
+                            value=newer_version,
+                            document_id=document_id,
+                            version=newer_version,
+                            location="version",
+                        ),
+                        Evidence(
+                            path=f"documents[{newer_index}].received_date",
+                            value=newer_raw,
+                            document_id=document_id,
+                            version=newer_version,
+                            location="received_date",
+                        ),
+                    ),
+                )
+
+    parsed_versions: list[tuple[int, int, date, str]] = []
+    for index, raw_version in enumerate(_as_list(case.get("versions"))):
+        version_entry = _as_dict(raw_version)
+        version = _version_number(version_entry.get("version"))
+        raw_date = version_entry.get("date")
+        version_date = _parse_date(raw_date)
+        if version is not None and version_date is not None and isinstance(raw_date, str):
+            parsed_versions.append((version, index, version_date, raw_date))
+    parsed_versions.sort(key=lambda row: (row[0], row[1]))
+    for older, newer in zip(parsed_versions, parsed_versions[1:]):
+        older_version, older_index, older_date, older_raw = older
+        newer_version, newer_index, newer_date, newer_raw = newer
+        if newer_version > older_version and newer_date < older_date:
+            add(
+                "VERSION_DATE_ORDER",
+                f"versions[{newer_index}]",
+                "major",
+                "temporal_consistency",
+                f"Case version {newer_version} is dated before version {older_version}.",
+                1.0,
+                (
+                    Evidence(path=f"versions[{older_index}].version", value=older_version),
+                    Evidence(path=f"versions[{older_index}].date", value=older_raw),
+                    Evidence(path=f"versions[{newer_index}].version", value=newer_version),
+                    Evidence(path=f"versions[{newer_index}].date", value=newer_raw),
+                ),
+            )
+
+    for index, raw_follow_up in enumerate(_as_list(case.get("follow_ups"))):
+        follow_up = _as_dict(raw_follow_up)
+        raw_follow_up_date = follow_up.get("received_date")
+        follow_up_date = _parse_date(raw_follow_up_date)
+        if received is None or follow_up_date is None or follow_up_date >= received:
+            continue
+        follow_up_id = _text(follow_up.get("follow_up_id")) or f"follow-up {index + 1}"
+        add(
+            "FOLLOWUP_BEFORE_INITIAL_RECEIPT",
+            f"follow_ups[{index}]",
+            "major",
+            "temporal_consistency",
+            f"Follow-up {follow_up_id} is dated before the initial case receipt date.",
+            1.0,
+            (
+                Evidence(
+                    path=f"follow_ups[{index}].received_date",
+                    value=raw_follow_up_date,
+                    document_id=_text(follow_up.get("document_id")) or None,
+                    location="received_date",
+                ),
+                Evidence(path="received_date", value=case.get("received_date")),
+            ),
+        )
 
     findings.sort(key=lambda item: (item.code, item.target))
     return findings

@@ -2,6 +2,22 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.6.0] - 2026-12-23
+
+### Added
+- Source-document, follow-up and version-order deterministic checks in `casesentry/engine.py`:
+  - `DOCUMENT_HOSPITALIZATION_UNRECORDED` / `DOCUMENT_DEATH_UNRECORDED` — latest-version supporting documents with unnegated cues but no structured record; superseded versions ignored; exact quote offsets + `document_id`, `version`, `location` evidence.
+  - `DOCUMENT_VERSION_ORDER`, `VERSION_DATE_ORDER` — higher document revision or case version dated before the preceding one, with path/value evidence on both entries.
+  - `FOLLOWUP_BEFORE_INITIAL_RECEIPT` — follow-up received before case receipt, with both dates as evidence.
+- `Evidence` optional metadata (`document_id`, `version`, `location`); reviewer UI shows it alongside document-backed evidence.
+- Synthetic fixtures: versioned source documents/follow-ups/case versions on the clean baseline, five new violation variants and two clean negative variants (superseded/negated document cues); four new engine tests.
+
+### Changed
+- Version 0.6.0; official-template abstract deck regenerated with current results (31 tests, 21/21 synthetic findings, 33 cases) and honest remaining gaps; README coverage/roadmap and counts updated. `make check` -> 31 tests OK; core eval 33 synthetic cases / 21 expected / TP 21 FP 0 FN 0; semantic scripted replay unchanged (10/10, 8 rejected).
+
+### Notes
+- All figures remain synthetic fixtures/scripted replay only. Full source-doc/follow-up/version retrieval, label versions, comparable cases, timeline/unusual-pattern signals, read-only sidecar benchmark and live LLM/official-data evaluation remain pending; no official-data, live-LLM or safety-DB performance claims.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added

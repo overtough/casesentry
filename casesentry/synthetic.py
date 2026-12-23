@@ -79,6 +79,41 @@ def _make_clean(index: int, rng: random.Random) -> dict[str, Any]:
             },
         ],
         "narrative": f"Patient developed {term} after starting study drug and recovered. Mild fatigue was also reported.",
+        "versions": [
+            {"version": 1, "date": _iso(base + timedelta(days=12)), "summary": "Initial case entry"},
+            {"version": 2, "date": _iso(base + timedelta(days=14)), "summary": "Follow-up review"},
+        ],
+        "documents": [
+            {
+                "document_id": f"DOC-{index + 1:03d}",
+                "type": "source_summary",
+                "version": 1,
+                "received_date": _iso(base + timedelta(days=10)),
+                "text": f"Source summary: {term} reported after starting study drug. Mild fatigue also recorded.",
+            },
+            {
+                "document_id": f"DOC-{index + 1:03d}",
+                "type": "source_summary",
+                "version": 2,
+                "received_date": _iso(base + timedelta(days=12)),
+                "text": f"Updated source summary: {term} resolved; mild fatigue reported.",
+            },
+            {
+                "document_id": f"DOC-{index + 1:03d}-FU",
+                "type": "follow_up",
+                "version": 1,
+                "received_date": _iso(base + timedelta(days=15)),
+                "text": "Follow-up: patient reported ongoing mild fatigue; no hospitalization required.",
+            },
+        ],
+        "follow_ups": [
+            {
+                "follow_up_id": f"FU-{index + 1:03d}",
+                "received_date": _iso(base + timedelta(days=15)),
+                "document_id": f"DOC-{index + 1:03d}-FU",
+                "summary": "Patient reported ongoing mild fatigue.",
+            }
+        ],
         "_expected": [],
     }
 
@@ -191,6 +226,39 @@ def generate_cases(seed: int = 7) -> list[dict[str, Any]]:
     def clean_hospitalization_recorded(case: dict[str, Any]) -> None:
         case["narrative"] += " The patient was hospitalized overnight for observation."
 
+    def document_hospitalization_unrecorded(case: dict[str, Any]) -> None:
+        event = case["events"][0]
+        event["serious"] = False
+        event["seriousness_criteria"] = []
+        case["documents"][1]["text"] = "Discharge summary: patient was hospitalized overnight for observation."
+
+    def document_death_unrecorded(case: dict[str, Any]) -> None:
+        case["documents"][1]["text"] = "Discharge summary addendum: the patient died during follow-up."
+
+    def document_version_order(case: dict[str, Any]) -> None:
+        case["documents"][1]["received_date"] = _shift(
+            case["documents"][0]["received_date"], -2
+        )
+
+    def version_date_order(case: dict[str, Any]) -> None:
+        case["versions"][1]["date"] = _shift(case["versions"][0]["date"], -2)
+
+    def followup_before_receipt(case: dict[str, Any]) -> None:
+        case["follow_ups"][0]["received_date"] = _shift(case["received_date"], -1)
+
+    def clean_superseded_document_cue(case: dict[str, Any]) -> None:
+        event = case["events"][0]
+        event["serious"] = False
+        event["seriousness_criteria"] = []
+        case["documents"][0]["text"] = "Earlier draft: patient was hospitalized overnight for observation."
+        case["documents"][1]["text"] = "Corrected summary: no hospitalization occurred; patient discharged home."
+
+    def clean_negated_document_death(case: dict[str, Any]) -> None:
+        event = case["events"][0]
+        event["serious"] = False
+        event["seriousness_criteria"] = []
+        case["documents"][1]["text"] = "Follow-up note: no death occurred; patient recovered."
+
     add_variant(0, "missing-age", missing_age, [("MISSING_FIELD", "patient.age")])
     add_variant(0, "invalid-date", invalid_date, [("INVALID_DATE", "events[0].onset_date")])
     add_variant(1, "implausible-age", implausible_age, [("IMPLAUSIBLE_AGE", "patient.age")])
@@ -213,5 +281,37 @@ def generate_cases(seed: int = 7) -> list[dict[str, Any]]:
     add_variant(7, "clean-negated-death", negated_death, [])
     add_variant(2, "clean-fatal-recorded", clean_fatal_recorded, [])
     add_variant(1, "clean-hospitalization-recorded", clean_hospitalization_recorded, [])
+    add_variant(
+        0,
+        "document-hospitalization-unrecorded",
+        document_hospitalization_unrecorded,
+        [("DOCUMENT_HOSPITALIZATION_UNRECORDED", "documents[1].text")],
+    )
+    add_variant(
+        0,
+        "document-death-unrecorded",
+        document_death_unrecorded,
+        [("DOCUMENT_DEATH_UNRECORDED", "documents[1].text")],
+    )
+    add_variant(
+        1,
+        "document-version-order",
+        document_version_order,
+        [("DOCUMENT_VERSION_ORDER", "documents[1]")],
+    )
+    add_variant(
+        2,
+        "version-date-order",
+        version_date_order,
+        [("VERSION_DATE_ORDER", "versions[1]")],
+    )
+    add_variant(
+        3,
+        "followup-before-receipt",
+        followup_before_receipt,
+        [("FOLLOWUP_BEFORE_INITIAL_RECEIPT", "follow_ups[0]")],
+    )
+    add_variant(4, "clean-superseded-document-cue", clean_superseded_document_cue, [])
+    add_variant(5, "clean-negated-document-death", clean_negated_document_death, [])
 
     return cases

@@ -1,5 +1,6 @@
 import json
 import unittest
+from copy import deepcopy
 
 from casesentry.engine import review_case
 from casesentry.evaluate import evaluate
@@ -77,6 +78,70 @@ class EngineTests(unittest.TestCase):
         for suffix in ("clean-negated-hospitalization", "clean-negated-death"):
             case = next(case for case in self.cases if case["case_id"].endswith(suffix))
             self.assertEqual(review_case(case), [], suffix)
+
+    def test_document_cue_evidence_has_document_version_location_and_offsets(self) -> None:
+        case = next(
+            case
+            for case in self.cases
+            if case["case_id"].endswith("document-hospitalization-unrecorded")
+        )
+        findings = review_case(case)
+        self.assertEqual(
+            self.keys(findings),
+            {("DOCUMENT_HOSPITALIZATION_UNRECORDED", "documents[1].text")},
+        )
+        finding = findings[0]
+        self.assertEqual(finding.confidence, 0.6)
+        evidence = finding.evidence[0]
+        document = case["documents"][1]
+        self.assertEqual(evidence.document_id, document["document_id"])
+        self.assertEqual(evidence.version, 2)
+        self.assertEqual(evidence.location, "text")
+        self.assertEqual(evidence.quote, "hospitalized")
+        self.assertEqual(document["text"][evidence.start:evidence.end], evidence.quote)
+
+    def test_superseded_and_negated_document_cues_are_not_flagged(self) -> None:
+        for suffix in ("clean-superseded-document-cue", "clean-negated-document-death"):
+            case = next(case for case in self.cases if case["case_id"].endswith(suffix))
+            self.assertEqual(review_case(case), [], suffix)
+
+    def test_version_and_followup_order_findings_carry_two_sided_evidence(self) -> None:
+        expectations = [
+            (
+                "document-version-order",
+                "DOCUMENT_VERSION_ORDER",
+                "documents[1]",
+                {"documents[0].version", "documents[0].received_date", "documents[1].version", "documents[1].received_date"},
+            ),
+            (
+                "version-date-order",
+                "VERSION_DATE_ORDER",
+                "versions[1]",
+                {"versions[0].version", "versions[0].date", "versions[1].version", "versions[1].date"},
+            ),
+            (
+                "followup-before-receipt",
+                "FOLLOWUP_BEFORE_INITIAL_RECEIPT",
+                "follow_ups[0]",
+                {"follow_ups[0].received_date", "received_date"},
+            ),
+        ]
+        for suffix, code, target, paths in expectations:
+            case = next(case for case in self.cases if case["case_id"].endswith(suffix))
+            findings = review_case(case)
+            self.assertEqual(self.keys(findings), {(code, target)}, suffix)
+            self.assertEqual({evidence.path for evidence in findings[0].evidence}, paths)
+
+    def test_malformed_document_sections_do_not_crash_or_create_flags(self) -> None:
+        case = deepcopy(next(case for case in self.cases if case["case_id"] == "SYN-001"))
+        case["documents"] = [
+            None,
+            {"document_id": "DOC-X", "version": "bad", "text": "hospitalized"},
+            {"document_id": "DOC-Y", "version": True, "received_date": "not-a-date", "text": "died"},
+        ]
+        case["versions"] = [None, {"version": "1", "date": "not-a-date"}]
+        case["follow_ups"] = [None, {"follow_up_id": "FU-X", "received_date": "not-a-date"}]
+        self.assertEqual(review_case(case), [])
 
 
 if __name__ == "__main__":

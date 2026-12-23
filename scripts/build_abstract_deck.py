@@ -2,7 +2,7 @@
 
 The template is kept outside the repo (user-supplied in Downloads); this script
 reads it read-only and writes the CaseSentry submission deck to deliverables/.
-Requires python-pptx. Figures are the verified 2026-12-22 synthetic/scripted
+Requires python-pptx. Figures are the verified 2026-12-23 synthetic/scripted
 checks only; official-data, live-LLM and safety-DB performance gaps are marked.
 """
 
@@ -386,7 +386,7 @@ def build_approach_slide(slide):
         (
             "Rules + patterns",
             [
-                ("13 rule codes now — ", "completeness, dates, seriousness, outcome + timeline checks."),
+                ("18 rule codes now — ", "completeness, dates, seriousness, outcome, docs/follow-ups/versions."),
                 ("Patterns — ", "unusual-pattern & comparable-case signals; no writes to safety DB."),
             ],
             "→ rule + pattern findings",
@@ -470,7 +470,7 @@ def build_approach_slide(slide):
     add_notes(
         slide,
         "Approach maps to the official PS 01 requirements: every case, while open, traceable evidence + uncertainty, qualified human decides, no reduction in safety DB speed/availability/response times. "
-        "Current prototype covers structured fields + narrative deterministic/semantic checks; source docs, follow-ups, version history, label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar performance benchmark are next build slices.",
+        "Current prototype covers structured fields + narrative deterministic/semantic checks plus latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks; full source-doc/follow-up/version retrieval, label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar benchmark remain next slices.",
     )
 
 
@@ -596,7 +596,7 @@ def build_model_slide(slide):
         slide,
         "Model setup is provider-agnostic: OpenAI-compatible /chat/completions endpoint, temperature 0, JSON object output. "
         "No fine-tuning is claimed; confidence threshold 0.70, max 12 findings, exact quote/path validation, rejection audit. "
-        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; source docs, follow-ups, version history, label versions, comparable cases, timelines and unusual-pattern signals are next build slices from the official briefing.",
+        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; the deterministic slice adds latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks. Full source-doc/follow-up/version retrieval, label versions, comparable cases, timelines and unusual-pattern signals remain next slices.",
     )
 
 
@@ -611,7 +611,7 @@ def build_results_slide(slide):
         1.165,
         8.60,
         0.18,
-        "Verified 22 Dec 2026 via make check — SYNTHETIC + SCRIPTED REPLAY ONLY; not official-data, live-LLM or safety-DB performance results",
+        "Verified 23 Dec 2026 via make check — SYNTHETIC + SCRIPTED REPLAY ONLY; not official-data, live-LLM or safety-DB performance results",
         size=6.6,
         color=AMBER,
         bold=True,
@@ -619,8 +619,8 @@ def build_results_slide(slide):
     )
 
     kpis = [
-        ("27 / 27", "automated tests pass", "7 engine · 7 web · 13 semantic"),
-        ("16 / 16", "synthetic findings caught", "26 cases · P/R/F1 1.00 · 0 FP/FN"),
+        ("31 / 31", "automated tests pass", "11 engine · 7 web · 13 semantic"),
+        ("21 / 21", "synthetic findings caught", "33 cases · P/R/F1 1.00 · 0 FP/FN"),
         ("10 / 10", "scripted replay accepted", "10 narrative-only cases · 0 FP/FN"),
         ("8 / 8", "bad proposals rejected", "bad quote/target/severity/conf/code/dup"),
     ]
@@ -640,10 +640,10 @@ def build_results_slide(slide):
         4.05,
         1.76,
         [
-            ("Deterministic — ", "exact match on 26 synthetic cases (8 clean + 18 injected defects)."),
+            ("Deterministic — ", "exact match on 33 synthetic cases (clean baseline, violation + clean-negative variants)."),
             ("Semantic gate — ", "10 narrative-only contradictions + 8 adversarial proposals; all 8 bad blocked."),
-            ("Product path — ", "queue/API accept, dismiss, reopen, audit log, export, inline JS."),
-            ("Official-brief gaps — ", "source docs, versions, labels, comparable cases, timeline/pattern signals, DB overhead not yet built/measured."),
+            ("Product path — ", "queue/API accept, dismiss, reopen, audit log, export, doc/version evidence."),
+            ("Remaining gaps — ", "full retrieval, label versions, comparable cases, timeline/pattern signals, DB overhead not yet built/measured."),
         ],
         size=7.15,
         color=INK,
@@ -681,10 +681,9 @@ def build_results_slide(slide):
 
     add_notes(
         slide,
-        "Verified on 2026-12-22 before the official briefing: make check -> 27 tests OK; casesentry.evaluate -> 26 cases, expected/predicted 16, TP 16, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
+        "Verified on 2026-12-23: make check -> 31 tests OK; casesentry.evaluate -> 33 cases, expected/predicted 21, TP 21, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
         "semantic scripted replay -> 10 cases, expected/predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, rejected_total 8 with reasons shown. "
-        "Scripted replay validates gates only; not live model detection accuracy. Official-brief dimensions and safety-DB performance are not yet built/measured. "
-        "Default CLI smoke: /api/cases HTTP 200, semantic_enabled false without env; inline JS node --check OK.",
+        "Scripted replay validates gates only; not live model detection accuracy. Latest-version document cues, document/case version date ordering and follow-up-before-receipt checks are built; full retrieval, label versions, comparable cases, timeline/pattern signals and safety-DB performance are not yet built/measured. Inline JS node --check OK.",
     )
 
 
@@ -705,7 +704,7 @@ def build_next_slide(slide):
             ("Evidence fragmentation — ", "reconcile fields, narrative, timelines, source docs, follow-ups, versions, labels, comparable cases."),
             ("Hallucinations & false alarms — ", "exact field/quote/doc/version refs; conf ≥ 0.70; rejection audit; abstain; measure clean FP."),
             ("Human judgment & safety — ", "reviewer accepts/edits/dismisses; no auto-correction or auto-lock; decision support only."),
-            ("Still unproven — ", "live-LLM accuracy, source-doc/version/label/peer coverage, clean-case FP and DB overhead need official data + credentials."),
+            ("Still unproven — ", "live-LLM accuracy, full doc/version/label/peer coverage, clean-case FP and DB overhead need official data + credentials."),
             ("Out of scope — ", "eDMS/QMS replacement or regulatory submission; build the review layer."),
         ],
         size=7.15,
@@ -738,7 +737,7 @@ def build_next_slide(slide):
         ),
         (
             "JAN–FEB 2027 · PRE-BUILD",
-            "Implement source docs/follow-ups/versions/labels/peers; timeline + pattern signals; read-only sidecar DB benchmark; live held-out LLM eval.",
+            "Deepen docs/follow-ups/versions; add label versions/comparable cases, timeline/pattern signals; sidecar DB benchmark; live LLM eval.",
         ),
         (
             "15 FEB → 14 MAR 2027 · BUILD SPRINT",
