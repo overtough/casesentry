@@ -86,6 +86,23 @@ class SemanticReplayTests(unittest.TestCase):
             },
         )
 
+    def test_evaluate_semantic_with_supplied_provider(self) -> None:
+        case = next(
+            case for case in self.cases if case["case_id"].endswith("semantic-age")
+        )
+        expected = case["_expected_semantic"][0]
+        raw = json.dumps({"findings": [expected]})
+        report = evaluate_semantic(cases=[case], provider=QueueProvider(raw))
+        self.assertEqual(report["cases"], 1)
+        self.assertEqual(report["expected"], 1)
+        self.assertEqual(report["predicted"], 1)
+        self.assertEqual(report["tp"], 1)
+        self.assertEqual(report["fp"], 0)
+        self.assertEqual(report["fn"], 0)
+        self.assertFalse(report["scripted_replay"])
+        self.assertEqual(report["rejected_total"], 0)
+        self.assertEqual(report["case_errors"], [])
+
     def test_valid_finding_is_grounded_with_offsets_and_structured_value(self) -> None:
         case = next(
             case for case in self.cases if case["case_id"].endswith("semantic-age")
@@ -117,6 +134,7 @@ class SemanticReplayTests(unittest.TestCase):
         system_prompt, user_prompt = provider.calls[0]
         self.assertIn("untrusted data", system_prompt)
         self.assertIn("SEMANTIC_CONTRADICTION", system_prompt)
+        self.assertIn("already agrees with the quote", system_prompt)
         self.assertIn(case["narrative"], user_prompt)
         self.assertNotIn("_expected", user_prompt)
         self.assertNotIn("Fabricated age quote", user_prompt)
@@ -243,7 +261,10 @@ class SemanticValidationTests(unittest.TestCase):
 class SemanticProviderTests(unittest.TestCase):
     def test_openai_compatible_request_and_response(self) -> None:
         response = FakeResponse(
-            {"choices": [{"message": {"content": '{"findings": []}'}}]}
+            {
+                "choices": [{"message": {"content": '{"findings": []}'}}],
+                "usage": {"prompt_tokens": 11, "completion_tokens": 3, "total_tokens": 14},
+            }
         )
         with patch(
             "casesentry.semantic.urllib.request.urlopen", return_value=response
@@ -263,6 +284,9 @@ class SemanticProviderTests(unittest.TestCase):
         self.assertEqual(payload["response_format"], {"type": "json_object"})
         self.assertEqual(
             [message["role"] for message in payload["messages"]], ["system", "user"]
+        )
+        self.assertEqual(
+            provider.usage, {"prompt_tokens": 11, "completion_tokens": 3, "total_tokens": 14}
         )
 
     def test_openai_compatible_error_does_not_leak_key(self) -> None:

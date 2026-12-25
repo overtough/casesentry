@@ -2,6 +2,21 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.7.0] - 2026-12-25
+
+### Added
+- `--live` mode for `casesentry/semantic_eval.py` (`make eval-live`): runs the 10 synthetic semantic cases against an OpenAI-compatible endpoint and reports model, elapsed time and token usage; `OpenAICompatibleProvider` accumulates observed API token usage. `make check` and CI remain offline/scripted (no network or credits spent).
+- Generic prompt rule 4: for `SEMANTIC_CONTRADICTION`, target the field whose current value directly conflicts, never a value that already agrees; abstain if ambiguous. Tests cover supplied-provider evaluation, token usage capture and the prompt rule (32 unit tests).
+- Sanitized live-eval report: `docs/live_semantic_eval_2026-12-25.json`.
+- **Measured live semantic eval (synthetic only):** OpenAI API `gpt-5.4`, 10/10 synthetic semantic cases (TP 10, FP 0, FN 0, P/R/F1 1.00), 2 duplicate proposals rejected, no case errors; 17.741 s, 12,585 input + 886 output = 13,471 tokens, estimated **$0.044753** at published standard rates.
+- **Model selection evidence:** `gpt-5.4-mini` (lower cost) scored 9/10 (P/R/F1 0.90) on both runs (17 Dec 2026 dev set) due to one two-event target-attribution mismatch on SYN-005-semantic-outcome; `gpt-5.4` resolved that target on a one-case check and the full 10-case run scored 10/10. Estimated total development spend (smoke + mini dev runs + final run): **$0.076139** of the $1.39 API credit.
+
+### Changed
+- Version 0.7.0; README documents `make eval-live`, synthetic-only caveats and model/cost selection; official-template abstract refreshed (results: 32 tests, 21/21 synthetic findings, 33 cases; live gpt-5.4 10/10 on 10 synthetic semantic cases).
+
+### Notes
+- Live evaluation is a **10-case synthetic development set**, not official/held-out data and not clinical/regulatory or safety-DB performance evidence. API credentials live only in ignored local `.env` (mode 600), never printed or committed; no credentials or raw API auth data in the report. Subsequent official-data/live held-out evaluation remains pending registration/access.
+
 ## [0.6.0] - 2026-12-23
 
 ### Added

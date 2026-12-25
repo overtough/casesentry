@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: setup test eval eval-core eval-semantic demo check ci
+.PHONY: setup test eval eval-core eval-semantic eval-live demo check ci
 
 setup:
 	git config core.hooksPath .githooks
@@ -16,6 +16,9 @@ eval-core:
 
 eval-semantic:
 	$(PYTHON) -m casesentry.semantic_eval --summary
+
+eval-live:
+	$(PYTHON) -m casesentry.semantic_eval --live --summary
 
 demo:
 	$(PYTHON) -m casesentry.web

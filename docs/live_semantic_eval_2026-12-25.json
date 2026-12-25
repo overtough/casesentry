@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-25",
+  "scope": "Synthetic semantic-contradiction fixtures only; no real or official patient data.",
+  "evaluation_command": "python3 -m casesentry.semantic_eval --live --summary",
+  "validation": "Unchanged strict semantic gates: allowed code/target/severity, confidence >= 0.70, resolvable target, exact narrative quote + offsets, dedupe/rejection audit, no auto-correction.",
+  "fixture": {
+    "cases": 10,
+    "clean_cases": 1,
+    "semantic_findings_expected": 10,
+    "synthetic": true
+  },
+  "api": {
+    "provider": "OpenAI API",
+    "endpoint": "https://api.openai.com/v1/chat/completions",
+    "temperature": 0,
+    "response_format": "json_object",
+    "pricing_reference_fetched": "2026-12-25"
+  },
+  "selected_model": {
+    "id": "gpt-5.4",
+    "reason": "Best measured quality within the $1.39 API credit: 10/10 exact-target on the synthetic dev set; estimated $0.044753 for the 10-case run. gpt-5.4-mini was cheaper (~$0.012-$0.013/run) but got 9/10 on the two-event outcome case; gpt-5.4 fixed that target-attribution error.",
+    "pricing_per_1m_standard_tokens": {
+      "input_usd": 2.5,
+      "output_usd": 15.0
+    },
+    "final_run": {
+      "model": "gpt-5.4",
+      "cases": 10,
+      "expected": 10,
+      "predicted": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "rejected_total": 2,
+      "rejected_by_reason": {
+        "duplicate_finding": 2
+      },
+      "case_errors": [],
+      "scripted_replay": false,
+      "elapsed_s": 17.741,
+      "token_usage": {
+        "prompt_tokens": 12585,
+        "completion_tokens": 886,
+        "total_tokens": 13471
+      },
+      "estimated_cost_usd": 0.044753
+    }
+  },
+  "gpt_5_4_mini_dev_runs": [
+    {
+      "model": "gpt-5.4-mini",
+      "cases": 10,
+      "expected": 10,
+      "predicted": 10,
+      "tp": 9,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "rejected_total": 0,
+      "rejected_by_reason": {},
+      "case_errors": [
+        {
+          "case_id": "SYN-005-semantic-outcome",
+          "unexpected": [
+            [
+              "SEMANTIC_CONTRADICTION",
+              "events[1].outcome",
+              "The event had not yet resolved by the last follow-up."
+            ]
+          ],
+          "missed": [
+            [
+              "SEMANTIC_CONTRADICTION",
+              "events[0].outcome",
+              "The event had not yet resolved by the last follow-up."
+            ]
+          ]
+        }
+      ],
+      "scripted_replay": false,
+      "elapsed_s": 19.437,
+      "token_usage": {
+        "prompt_tokens": 11925,
+        "completion_tokens": 723,
+        "total_tokens": 12648
+      },
+      "estimated_cost_usd": 0.012197
+    },
+    {
+      "model": "gpt-5.4-mini",
+      "cases": 10,
+      "expected": 10,
+      "predicted": 10,
+      "tp": 9,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "rejected_total": 2,
+      "rejected_by_reason": {
+        "duplicate_finding": 1,
+        "target_missing_value": 1
+      },
+      "case_errors": [
+        {
+          "case_id": "SYN-005-semantic-outcome",
+          "unexpected": [
+            [
+              "SEMANTIC_CONTRADICTION",
+              "events[1].outcome",
+              "The event had not yet resolved by the last follow-up."
+            ]
+          ],
+          "missed": [
+            [
+              "SEMANTIC_CONTRADICTION",
+              "events[0].outcome",
+              "The event had not yet resolved by the last follow-up."
+            ]
+          ]
+        }
+      ],
+      "scripted_replay": false,
+      "elapsed_s": 13.234,
+      "token_usage": {
+        "prompt_tokens": 12585,
+        "completion_tokens": 850,
+        "total_tokens": 13435
+      },
+      "estimated_cost_usd": 0.013264
+    }
+  ],
+  "development_smoke_calls": {
+    "gpt-5.4-mini_single_case": {
+      "usage": {
+        "prompt_tokens": 1191,
+        "completion_tokens": 71,
+        "total_tokens": 1262,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimated_cost_usd": 0.001213
+    },
+    "gpt-5.4_single_case": {
+      "usage": {
+        "prompt_tokens": 1261,
+        "completion_tokens": 104,
+        "total_tokens": 1365,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "estimated_cost_usd": 0.004712
+    }
+  },
+  "estimated_total_spend_usd": 0.076139,
+  "budget_usd": 1.39,
+  "estimated_remaining_usd": 1.313861,
+  "notes": [
+    "Synthetic development-set only; not official NEST data, not held-out, not clinical/regulatory evidence, and not a safety-DB performance result.",
+    "Initial gpt-5.4-mini run: 9/10 (TP9 FP1 FN1, P/R/F1 0.90); one target-attribution mismatch on SYN-005-semantic-outcome (picked events[1].outcome where events[1].outcome=recovering agrees with not-resolved, instead of events[0].outcome=recovered).",
+    "After adding generic prompt rule 4 (target the field whose current value directly conflicts; abstain if ambiguous), gpt-5.4-mini still got 9/10 with 2 rejections (duplicate_finding=1, target_missing_value=1).",
+    "Chosen gpt-5.4 run: 10/10, P/R/F1 1.00, rejected 2 duplicate_finding proposals, no case errors.",
+    "Estimated costs use published standard short-context rates per 1M tokens and observed API token usage; actual billed amounts may differ. No API key or auth data is included."
+  ]
+}

@@ -2,8 +2,9 @@
 
 The template is kept outside the repo (user-supplied in Downloads); this script
 reads it read-only and writes the CaseSentry submission deck to deliverables/.
-Requires python-pptx. Figures are the verified 2026-12-23 synthetic/scripted
-checks only; official-data, live-LLM and safety-DB performance gaps are marked.
+Requires python-pptx. Figures combine the verified 2026-12-25 synthetic/scripted
+checks and a live gpt-5.4 semantic run on synthetic cases only; official-data
+and safety-DB performance gaps are marked.
 """
 
 from __future__ import annotations
@@ -596,7 +597,7 @@ def build_model_slide(slide):
         slide,
         "Model setup is provider-agnostic: OpenAI-compatible /chat/completions endpoint, temperature 0, JSON object output. "
         "No fine-tuning is claimed; confidence threshold 0.70, max 12 findings, exact quote/path validation, rejection audit. "
-        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; the deterministic slice adds latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks. Full source-doc/follow-up/version retrieval, label versions, comparable cases, timelines and unusual-pattern signals remain next slices.",
+        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; the deterministic slice adds latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks. Live synthetic dev evaluation (25 Dec 2026) with gpt-5.4 scored 10/10 with 2 duplicate proposals rejected; official-data evaluation is not yet done. Full source-doc/follow-up/version retrieval, label versions, comparable cases, timelines and unusual-pattern signals remain next slices.",
     )
 
 
@@ -611,7 +612,7 @@ def build_results_slide(slide):
         1.165,
         8.60,
         0.18,
-        "Verified 23 Dec 2026 via make check — SYNTHETIC + SCRIPTED REPLAY ONLY; not official-data, live-LLM or safety-DB performance results",
+        "Verified 25 Dec 2026 — SYNTHETIC + SCRIPTED + LIVE gpt-5.4 ON SYNTHETIC; not official-data or safety-DB performance results",
         size=6.6,
         color=AMBER,
         bold=True,
@@ -619,9 +620,9 @@ def build_results_slide(slide):
     )
 
     kpis = [
-        ("31 / 31", "automated tests pass", "11 engine · 7 web · 13 semantic"),
+        ("32 / 32", "automated tests pass", "11 engine · 7 web · 14 semantic"),
         ("21 / 21", "synthetic findings caught", "33 cases · P/R/F1 1.00 · 0 FP/FN"),
-        ("10 / 10", "scripted replay accepted", "10 narrative-only cases · 0 FP/FN"),
+        ("10 / 10", "live semantic findings", "gpt-5.4 · 10 synthetic · 0 FP/FN"),
         ("8 / 8", "bad proposals rejected", "bad quote/target/severity/conf/code/dup"),
     ]
     for index, (number, label, sub) in enumerate(kpis):
@@ -641,9 +642,9 @@ def build_results_slide(slide):
         1.76,
         [
             ("Deterministic — ", "exact match on 33 synthetic cases (clean baseline, violation + clean-negative variants)."),
-            ("Semantic gate — ", "10 narrative-only contradictions + 8 adversarial proposals; all 8 bad blocked."),
+            ("Semantic — ", "scripted gates 10/10 + 8/8 bad rejected; live gpt-5.4 10/10, P/R/F1 1.00 on 10 synthetic cases."),
             ("Product path — ", "queue/API accept, dismiss, reopen, audit log, export, doc/version evidence."),
-            ("Remaining gaps — ", "full retrieval, label versions, comparable cases, timeline/pattern signals, DB overhead not yet built/measured."),
+            ("Remaining gaps — ", "full retrieval, label versions, comparable cases, timeline/pattern signals, official-data eval, DB overhead not yet built/measured."),
         ],
         size=7.15,
         color=INK,
@@ -652,7 +653,7 @@ def build_results_slide(slide):
     )
 
     round_rect(slide, 4.90, 2.78, 4.37, 2.20, fill=LIGHT, line=LINE, radius=0.05)
-    add_text(slide, 5.04, 2.90, 4.09, 0.14, "WHY BAD PROPOSALS WERE REJECTED (8 TOTAL)", size=7.0, color=ORANGE, bold=True)
+    add_text(slide, 5.04, 2.90, 4.09, 0.14, "SCRIPTED REPLAY: BAD PROPOSALS REJECTED (8 TOTAL)", size=6.6, color=ORANGE, bold=True)
     reasons = [
         ("invalid_target", 2),
         ("duplicate_finding", 1),
@@ -681,9 +682,11 @@ def build_results_slide(slide):
 
     add_notes(
         slide,
-        "Verified on 2026-12-23: make check -> 31 tests OK; casesentry.evaluate -> 33 cases, expected/predicted 21, TP 21, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
-        "semantic scripted replay -> 10 cases, expected/predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, rejected_total 8 with reasons shown. "
-        "Scripted replay validates gates only; not live model detection accuracy. Latest-version document cues, document/case version date ordering and follow-up-before-receipt checks are built; full retrieval, label versions, comparable cases, timeline/pattern signals and safety-DB performance are not yet built/measured. Inline JS node --check OK.",
+        "Verified on 2026-12-25: make check -> 32 tests OK; casesentry.evaluate -> 33 cases, expected/predicted 21, TP 21, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
+        "semantic scripted replay -> 10 cases, expected/predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, rejected_total 8 with reasons shown (gates only). "
+        "Live semantic eval via OpenAI API gpt-5.4 on the same 10 synthetic cases -> 10/10, P/R/F1 1.0, 2 duplicate_finding proposals rejected, no case errors; 17.741 s, 13,471 tokens, estimated $0.044753 at published rates. "
+        "gpt-5.4-mini dev runs scored 9/10 (P/R/F1 .90) before and after the target-attribution prompt clarification; gpt-5.4 fixed the two-event target mismatch. Total estimated development spend across smoke + mini dev runs + final run: $0.076139 of the $1.39 API credit. "
+        "Synthetic development set only; not official or held-out data. Remaining: full retrieval, label versions, comparable cases, timeline/pattern signals, official-data evaluation and safety-DB performance. Inline JS node --check OK.",
     )
 
 
@@ -704,7 +707,7 @@ def build_next_slide(slide):
             ("Evidence fragmentation — ", "reconcile fields, narrative, timelines, source docs, follow-ups, versions, labels, comparable cases."),
             ("Hallucinations & false alarms — ", "exact field/quote/doc/version refs; conf ≥ 0.70; rejection audit; abstain; measure clean FP."),
             ("Human judgment & safety — ", "reviewer accepts/edits/dismisses; no auto-correction or auto-lock; decision support only."),
-            ("Still unproven — ", "live-LLM accuracy, full doc/version/label/peer coverage, clean-case FP and DB overhead need official data + credentials."),
+            ("Still unproven — ", "official-data/held-out accuracy, full doc/version/label/peer coverage, clean-case FP and DB overhead need official data + credentials."),
             ("Out of scope — ", "eDMS/QMS replacement or regulatory submission; build the review layer."),
         ],
         size=7.15,
@@ -772,7 +775,7 @@ def build_next_slide(slide):
         "show traceable evidence + uncertainty, keep qualified human judgment as decision-maker, and not reduce safety database speed, availability or response times. "
         "Timeline from NEST 3.0 page accessed 22 Dec 2026: registration closes 24 Jan 2027; extension to 31 Jan for teams registered by 24 Jan; Build sprint 15 Feb–14 Mar 2027; "
         "Grand Finale Hyderabad tentative 19–21 May 2027 (page also lists 19/20 May). Verify dates before submitting. "
-        "Team name 'CaseSentry' and leader Anurag Krishna Vennela are draft assumptions; update at registration. All numbers are synthetic/scripted only.",
+        "Team name 'CaseSentry' and leader Anurag Krishna Vennela are draft assumptions; update at registration. Numbers are synthetic/scripted plus a live gpt-5.4 run on 10 synthetic cases only (25 Dec 2026).",
     )
 
 
@@ -792,7 +795,7 @@ def build_deck(template_path, output_path, team_name, team_leader, ps_number, ps
     prs.core_properties.author = team_leader
     prs.core_properties.comments = (
         "Aligned to official PS 01 briefing (23 Dec 2026) and NEST 3.0 abstract template. "
-        "Figures are synthetic/scripted checks from 22 Dec 2026 only; no official-data, live-LLM or safety-DB performance claims."
+        "Figures include synthetic/scripted checks and a live gpt-5.4 semantic dev run on 10 synthetic cases (25 Dec 2026) only; no official-data or safety-DB performance claims."
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(output_path)
