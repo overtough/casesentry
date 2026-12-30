@@ -2,7 +2,7 @@
 
 The template is kept outside the repo (user-supplied in Downloads); this script
 reads it read-only and writes the CaseSentry submission deck to deliverables/.
-Requires python-pptx. Figures combine the verified 2026-12-25 synthetic/scripted
+Requires python-pptx. Figures combine the verified 2026-12-31 synthetic/scripted
 checks and a live gpt-5.4 semantic run on synthetic cases only; official-data
 and safety-DB performance gaps are marked.
 """
@@ -387,7 +387,7 @@ def build_approach_slide(slide):
         (
             "Rules + patterns",
             [
-                ("18 rule codes now — ", "completeness, dates, seriousness, outcome, docs/follow-ups/versions."),
+                ("20 rule codes now — ", "completeness, dates, seriousness, outcome, docs/versions/labels."),
                 ("Patterns — ", "unusual-pattern & comparable-case signals; no writes to safety DB."),
             ],
             "→ rule + pattern findings",
@@ -471,7 +471,7 @@ def build_approach_slide(slide):
     add_notes(
         slide,
         "Approach maps to the official PS 01 requirements: every case, while open, traceable evidence + uncertainty, qualified human decides, no reduction in safety DB speed/availability/response times. "
-        "Current prototype covers structured fields + narrative deterministic/semantic checks plus latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks; full source-doc/follow-up/version retrieval, label versions, comparable cases, timeline/unusual-pattern signals and the read-only sidecar benchmark remain next slices.",
+        "Current prototype covers structured fields + narrative deterministic/semantic checks plus latest-version supporting-document cues, document/case version date ordering, follow-up-before-receipt, onset-before-suspect-product timeline cue and stale label-version check; full source-doc/follow-up/version retrieval, comparable cases, label-expectedness checks, broader timeline/unusual-pattern signals and the read-only sidecar benchmark remain next slices.",
     )
 
 
@@ -597,7 +597,7 @@ def build_model_slide(slide):
         slide,
         "Model setup is provider-agnostic: OpenAI-compatible /chat/completions endpoint, temperature 0, JSON object output. "
         "No fine-tuning is claimed; confidence threshold 0.70, max 12 findings, exact quote/path validation, rejection audit. "
-        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; the deterministic slice adds latest-version supporting-document cues, document/case version date ordering and follow-up-before-receipt checks. Live synthetic dev evaluation (25 Dec 2026) with gpt-5.4 scored 10/10 with 2 duplicate proposals rejected; official-data evaluation is not yet done. Full source-doc/follow-up/version retrieval, label versions, comparable cases, timelines and unusual-pattern signals remain next slices.",
+        "Current built semantic families cover structured-vs-narrative contradictions/omissions/seriousness mismatch; the deterministic slice adds latest-version supporting-document cues, document/case version date ordering, follow-up-before-receipt, onset-before-suspect-product timeline cue and stale label-version check. Live synthetic dev evaluation (25 Dec 2026) with gpt-5.4 scored 10/10 with 2 duplicate proposals rejected; official-data evaluation is not yet done. Full source-doc/follow-up/version retrieval, comparable cases, label-expectedness checks, broader timeline/unusual-pattern signals remain next slices.",
     )
 
 
@@ -612,7 +612,7 @@ def build_results_slide(slide):
         1.165,
         8.60,
         0.18,
-        "Verified 25 Dec 2026 — SYNTHETIC + SCRIPTED + LIVE gpt-5.4 ON SYNTHETIC; not official-data or safety-DB performance results",
+        "Verified 31 Dec 2026 — SYNTHETIC + SCRIPTED + LIVE gpt-5.4 ON SYNTHETIC; not official-data or safety-DB performance results",
         size=6.6,
         color=AMBER,
         bold=True,
@@ -620,8 +620,8 @@ def build_results_slide(slide):
     )
 
     kpis = [
-        ("32 / 32", "automated tests pass", "11 engine · 7 web · 14 semantic"),
-        ("21 / 21", "synthetic findings caught", "33 cases · P/R/F1 1.00 · 0 FP/FN"),
+        ("33 / 33", "automated tests pass", "12 engine · 7 web · 14 semantic"),
+        ("23 / 23", "synthetic findings caught", "35 cases · P/R/F1 1.00 · 0 FP/FN"),
         ("10 / 10", "live semantic findings", "gpt-5.4 · 10 synthetic · 0 FP/FN"),
         ("8 / 8", "bad proposals rejected", "bad quote/target/severity/conf/code/dup"),
     ]
@@ -641,10 +641,10 @@ def build_results_slide(slide):
         4.05,
         1.76,
         [
-            ("Deterministic — ", "exact match on 33 synthetic cases (clean baseline, violation + clean-negative variants)."),
+            ("Deterministic — ", "exact match on 35 synthetic cases (clean baseline, violation + clean-negative variants)."),
             ("Semantic — ", "scripted gates 10/10 + 8/8 bad rejected; live gpt-5.4 10/10, P/R/F1 1.00 on 10 synthetic cases."),
             ("Product path — ", "queue/API accept, dismiss, reopen, audit log, export, doc/version evidence."),
-            ("Remaining gaps — ", "full retrieval, label versions, comparable cases, timeline/pattern signals, official-data eval, DB overhead not yet built/measured."),
+            ("Remaining gaps — ", "full retrieval, comparable cases, broader timeline/pattern signals, official-data eval, DB overhead not yet built/measured."),
         ],
         size=7.15,
         color=INK,
@@ -682,11 +682,11 @@ def build_results_slide(slide):
 
     add_notes(
         slide,
-        "Verified on 2026-12-25: make check -> 32 tests OK; casesentry.evaluate -> 33 cases, expected/predicted 21, TP 21, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
+        "Verified on 2026-12-31: make check -> 33 tests OK; casesentry.evaluate -> 35 cases, expected/predicted 23, TP 23, FP 0, FN 0, P/R/F1 1.0 (synthetic fixtures only); "
         "semantic scripted replay -> 10 cases, expected/predicted 10, TP 10, FP 0, FN 0, P/R/F1 1.0, rejected_total 8 with reasons shown (gates only). "
         "Live semantic eval via OpenAI API gpt-5.4 on the same 10 synthetic cases -> 10/10, P/R/F1 1.0, 2 duplicate_finding proposals rejected, no case errors; 17.741 s, 13,471 tokens, estimated $0.044753 at published rates. "
         "gpt-5.4-mini dev runs scored 9/10 (P/R/F1 .90) before and after the target-attribution prompt clarification; gpt-5.4 fixed the two-event target mismatch. Total estimated development spend across smoke + mini dev runs + final run: $0.076139 of the $1.39 API credit. "
-        "Synthetic development set only; not official or held-out data. Remaining: full retrieval, label versions, comparable cases, timeline/pattern signals, official-data evaluation and safety-DB performance. Inline JS node --check OK.",
+        "Synthetic development set only; not official or held-out data. Latest deterministic slice adds onset-before-suspect-product timeline cue and stale label-version check. Remaining: full retrieval, comparable cases, broader timeline/pattern signals, official-data evaluation and safety-DB performance. Inline JS node --check OK.",
     )
 
 
@@ -740,7 +740,7 @@ def build_next_slide(slide):
         ),
         (
             "JAN–FEB 2027 · PRE-BUILD",
-            "Deepen docs/follow-ups/versions; add label versions/comparable cases, timeline/pattern signals; sidecar DB benchmark; live LLM eval.",
+            "Deepen docs/follow-ups/versions; add comparable cases and label-expectedness, broader timeline/pattern signals; sidecar DB benchmark; live LLM eval.",
         ),
         (
             "15 FEB → 14 MAR 2027 · BUILD SPRINT",
@@ -794,8 +794,8 @@ def build_deck(template_path, output_path, team_name, team_leader, ps_number, ps
     prs.core_properties.subject = ps_name
     prs.core_properties.author = team_leader
     prs.core_properties.comments = (
-        "Aligned to official PS 01 briefing (23 Dec 2026) and NEST 3.0 abstract template. "
-        "Figures include synthetic/scripted checks and a live gpt-5.4 semantic dev run on 10 synthetic cases (25 Dec 2026) only; no official-data or safety-DB performance claims."
+        "Aligned to PS 01 briefing (23 Dec 2026) and NEST 3.0 template. "
+        "Figures: synthetic/scripted checks (31 Dec 2026) + live gpt-5.4 on 10 synthetic cases (25 Dec 2026); not official-data or safety-DB claims."
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(output_path)

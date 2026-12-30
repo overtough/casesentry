@@ -2,6 +2,21 @@
 
 All notable builds are recorded here. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.8.0] - 2026-12-31
+
+### Added
+- Deterministic timeline and label-version checks in `casesentry/engine.py` (now 20 rule codes):
+  - `ONSET_BEFORE_PRODUCT_START` — case event onset before the earliest conflicting suspect-product start date; confidence 0.7 verification cue with onset + product start evidence.
+  - `LABEL_VERSION_STALE` — case product cites an older `label_version` than the latest `label_versions` entry for that product; evidence carries product label version + latest version/effective date.
+- Synthetic baseline now includes per-product `label_version` and per-case `label_versions`; two new violation fixtures (`onset-before-suspect-product`, `label-version-stale`), 1 new engine test with two-sided evidence assertions.
+- Reviewer product table shows label version; evidence paths render inline.
+
+### Changed
+- Version 0.8.0; README coverage/roadmap, tests/synthetic counts and official-template abstract refreshed: `make check` -> 33 tests OK; core eval 35 synthetic cases / 23 expected / TP 23 FP 0 FN 0; scripted semantic replay unchanged 10/10 + 8 rejected (gates only); live gpt-5.4 synthetic result unchanged 10/10. Deterministic abstract notes/banner dated 31 Dec 2026.
+
+### Notes
+- Synthetic fixtures only; timeline rule is a low-confidence verification prompt, not a clinical determination. Full retrieval, comparable cases, label-expectedness beyond version staleness, broader unusual-pattern signals, official-data/held-out evaluation and safety-DB benchmark remain pending; live gpt-5.4 result remains a 10-case synthetic development run (not official/held-out).
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

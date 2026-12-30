@@ -562,5 +562,78 @@ def review_case(case: dict[str, Any]) -> list[Finding]:
             ),
         )
 
+    suspect_products: list[tuple[int, str, date, Any]] = []
+    for index, raw_product in enumerate(products):
+        product = _as_dict(raw_product)
+        if product.get("suspect") is not True:
+            continue
+        start = _parse_date(product.get("start_date"))
+        if start is not None:
+            suspect_products.append(
+                (
+                    index,
+                    _text(product.get("name")) or f"product {index + 1}",
+                    start,
+                    product.get("start_date"),
+                )
+            )
+    for index, raw_event in enumerate(events):
+        event = _as_dict(raw_event)
+        onset = _parse_date(event.get("onset_date"))
+        if onset is None or not suspect_products:
+            continue
+        conflicts = [item for item in suspect_products if onset < item[2]]
+        if not conflicts:
+            continue
+        product_index, product_name, _, raw_product_start = min(
+            conflicts, key=lambda item: (item[2], item[0])
+        )
+        term = _text(event.get("term")) or f"event {index + 1}"
+        add(
+            "ONSET_BEFORE_PRODUCT_START",
+            f"events[{index}]",
+            "major",
+            "temporal_consistency",
+            f"{term}: onset date is before suspect product {product_name} start date — verify.",
+            0.7,
+            (
+                Evidence(path=f"events[{index}].onset_date", value=event.get("onset_date")),
+                Evidence(path=f"products[{product_index}].start_date", value=raw_product_start),
+            ),
+        )
+
+    latest_labels: dict[str, tuple[int, int, Any]] = {}
+    for index, raw_label in enumerate(_as_list(case.get("label_versions"))):
+        label = _as_dict(raw_label)
+        product_key = _norm(label.get("product"))
+        label_version = _version_number(label.get("version"))
+        if not product_key or label_version is None:
+            continue
+        current = latest_labels.get(product_key)
+        if current is None or label_version > current[0]:
+            latest_labels[product_key] = (label_version, index, label.get("effective_date"))
+    for index, raw_product in enumerate(products):
+        product = _as_dict(raw_product)
+        product_name = _text(product.get("name"))
+        declared_version = _version_number(product.get("label_version"))
+        product_key = _norm(product_name)
+        if not product_name or declared_version is None or product_key not in latest_labels:
+            continue
+        latest_version, label_index, effective_date = latest_labels[product_key]
+        if declared_version < latest_version:
+            add(
+                "LABEL_VERSION_STALE",
+                f"products[{index}]",
+                "major",
+                "label_version_consistency",
+                f"{product_name}: case cites label version {declared_version}, but latest available is version {latest_version} (effective {effective_date}).",
+                1.0,
+                (
+                    Evidence(path=f"products[{index}].label_version", value=product.get("label_version")),
+                    Evidence(path=f"label_versions[{label_index}].version", value=latest_version),
+                    Evidence(path=f"label_versions[{label_index}].effective_date", value=effective_date),
+                ),
+            )
+
     findings.sort(key=lambda item: (item.code, item.target))
     return findings

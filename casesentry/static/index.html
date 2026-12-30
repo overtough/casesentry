@@ -302,7 +302,7 @@
       const openCount = findings.filter((finding) => (finding.decision || 'open') === 'open').length;
 
       const productsHtml = products.length
-        ? `<div class="table-wrap"><table><thead><tr><th>Product</th><th>Dose</th><th>Route</th><th>Indication</th><th>Start</th><th>End</th><th>Suspect</th></tr></thead><tbody>${products.map((product) => `<tr><td>${escapeHtml(product.name || '—')}</td><td>${escapeHtml(product.dose_mg ?? '—')} mg</td><td>${escapeHtml(product.route || '—')}</td><td>${escapeHtml(product.indication || '—')}</td><td>${escapeHtml(product.start_date || '—')}</td><td>${escapeHtml(product.end_date || '—')}</td><td>${product.suspect === true ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>`
+        ? `<div class="table-wrap"><table><thead><tr><th>Product</th><th>Dose</th><th>Route</th><th>Indication</th><th>Start</th><th>End</th><th>Suspect</th><th>Label v</th></tr></thead><tbody>${products.map((product) => `<tr><td>${escapeHtml(product.name || '—')}</td><td>${escapeHtml(product.dose_mg ?? '—')} mg</td><td>${escapeHtml(product.route || '—')}</td><td>${escapeHtml(product.indication || '—')}</td><td>${escapeHtml(product.start_date || '—')}</td><td>${escapeHtml(product.end_date || '—')}</td><td>${product.suspect === true ? 'Yes' : 'No'}</td><td>${escapeHtml(product.label_version ?? '—')}</td></tr>`).join('')}</tbody></table></div>`
         : '<div class="empty small">No products recorded.</div>';
 
       const eventsHtml = events.length

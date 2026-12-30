@@ -47,6 +47,7 @@ def _make_clean(index: int, rng: random.Random) -> dict[str, Any]:
                 "start_date": _iso(base),
                 "end_date": None,
                 "suspect": True,
+                "label_version": 1,
             },
             {
                 "name": DRUGS[(index + 2) % len(DRUGS)],
@@ -56,6 +57,19 @@ def _make_clean(index: int, rng: random.Random) -> dict[str, Any]:
                 "start_date": _iso(base + timedelta(days=1)),
                 "end_date": None,
                 "suspect": False,
+                "label_version": 1,
+            },
+        ],
+        "label_versions": [
+            {
+                "product": DRUGS[index % len(DRUGS)],
+                "version": 1,
+                "effective_date": _iso(base - timedelta(days=30)),
+            },
+            {
+                "product": DRUGS[(index + 2) % len(DRUGS)],
+                "version": 1,
+                "effective_date": _iso(base - timedelta(days=20)),
             },
         ],
         "events": [
@@ -259,6 +273,18 @@ def generate_cases(seed: int = 7) -> list[dict[str, Any]]:
         event["seriousness_criteria"] = []
         case["documents"][1]["text"] = "Follow-up note: no death occurred; patient recovered."
 
+    def onset_before_suspect_product(case: dict[str, Any]) -> None:
+        event = case["events"][0]
+        case["products"][0]["start_date"] = _shift(event["onset_date"], 1)
+
+    def label_version_stale(case: dict[str, Any]) -> None:
+        product_name = case["products"][0]["name"]
+        latest = next(
+            label for label in case["label_versions"] if label["product"] == product_name
+        )
+        latest["version"] = 2
+        latest["effective_date"] = _shift(case["received_date"], -3)
+
     add_variant(0, "missing-age", missing_age, [("MISSING_FIELD", "patient.age")])
     add_variant(0, "invalid-date", invalid_date, [("INVALID_DATE", "events[0].onset_date")])
     add_variant(1, "implausible-age", implausible_age, [("IMPLAUSIBLE_AGE", "patient.age")])
@@ -313,5 +339,17 @@ def generate_cases(seed: int = 7) -> list[dict[str, Any]]:
     )
     add_variant(4, "clean-superseded-document-cue", clean_superseded_document_cue, [])
     add_variant(5, "clean-negated-document-death", clean_negated_document_death, [])
+    add_variant(
+        1,
+        "onset-before-suspect-product",
+        onset_before_suspect_product,
+        [("ONSET_BEFORE_PRODUCT_START", "events[0]")],
+    )
+    add_variant(
+        2,
+        "label-version-stale",
+        label_version_stale,
+        [("LABEL_VERSION_STALE", "products[0]")],
+    )
 
     return cases

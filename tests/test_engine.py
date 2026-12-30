@@ -143,6 +143,35 @@ class EngineTests(unittest.TestCase):
         case["follow_ups"] = [None, {"follow_up_id": "FU-X", "received_date": "not-a-date"}]
         self.assertEqual(review_case(case), [])
 
+    def test_timeline_and_label_checks_carry_two_sided_evidence(self) -> None:
+        onset_case = next(
+            case for case in self.cases if case["case_id"].endswith("onset-before-suspect-product")
+        )
+        findings = review_case(onset_case)
+        self.assertEqual(
+            self.keys(findings),
+            {("ONSET_BEFORE_PRODUCT_START", "events[0]")},
+        )
+        self.assertEqual(findings[0].confidence, 0.7)
+        self.assertEqual(
+            {evidence.path for evidence in findings[0].evidence},
+            {"events[0].onset_date", "products[0].start_date"},
+        )
+
+        label_case = next(
+            case for case in self.cases if case["case_id"].endswith("label-version-stale")
+        )
+        findings = review_case(label_case)
+        self.assertEqual(self.keys(findings), {("LABEL_VERSION_STALE", "products[0]")})
+        self.assertEqual(
+            {evidence.path for evidence in findings[0].evidence},
+            {
+                "products[0].label_version",
+                "label_versions[0].version",
+                "label_versions[0].effective_date",
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
